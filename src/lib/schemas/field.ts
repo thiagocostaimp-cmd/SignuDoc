@@ -229,7 +229,7 @@ const drawnSignatureSubmissionSchema = z.object({
     .min(1)
     .max(
       MAX_DRAWN_SIGNATURE_DATA_URL_LENGTH,
-      "Drawn signature image data is too large.",
+      "A imagem da assinatura desenhada é grande demais.",
     ),
 });
 

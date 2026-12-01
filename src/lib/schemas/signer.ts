@@ -166,7 +166,7 @@ export const MAX_DECLINE_REASON_LENGTH = 1000;
 export const declineEnvelopeSchema = z.object({
   reason: optionalTrimmedString(
     MAX_DECLINE_REASON_LENGTH,
-    "Keep the reason to 1,000 characters or fewer.",
+    "Escreva o motivo com no máximo 1.000 caracteres.",
   ),
 });
 

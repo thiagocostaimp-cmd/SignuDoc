@@ -26,32 +26,32 @@ test("an ordinary invitation says no account is needed (issue #232)", () => {
 
   assert.match(
     message.textBody,
-    /You do not need a Harbour Records account to sign\./,
+    /Você não precisa de uma conta em Harbour Records para assinar\./,
   );
   assert.match(
     message.htmlBody ?? "",
-    /<p>You do not need a Harbour Records account to sign\.<\/p>/,
+    /<p>Você não precisa de uma conta em Harbour Records para assinar\.<\/p>/,
   );
 });
 
 test("a Part 11 invitation asks for the signer's own account (issue #232)", () => {
   const message = invitation(true);
   const expected =
-    "You will be asked for the email address and password of your own Harbour Records account to sign.";
+    "Para assinar, serão solicitados o e-mail e a senha da sua própria conta em Harbour Records.";
 
-  assert.ok(!message.textBody.includes("do not need"));
-  assert.ok(!(message.htmlBody ?? "").includes("do not need"));
+  assert.ok(!message.textBody.includes("não precisa"));
+  assert.ok(!(message.htmlBody ?? "").includes("não precisa"));
   assert.ok(message.textBody.includes(expected));
   assert.ok((message.htmlBody ?? "").includes(`<p>${expected}</p>`));
 });
 
 test("the account line follows the requested action", () => {
   assert.equal(
-    buildAccountLine("SignuDoc", "approve"),
-    "You do not need a SignuDoc account to approve.",
+    buildAccountLine("SignuDoc", "aprovar"),
+    "Você não precisa de uma conta em SignuDoc para aprovar.",
   );
   assert.equal(
-    buildAccountLine("SignuDoc", "sign", true),
-    "You will be asked for the email address and password of your own SignuDoc account to sign.",
+    buildAccountLine("SignuDoc", "assinar", true),
+    "Para assinar, serão solicitados o e-mail e a senha da sua própria conta em SignuDoc.",
   );
 });

@@ -179,7 +179,7 @@ export function PdfPageCanvas({
         const context = canvas.getContext("2d");
 
         if (!context) {
-          throw new Error("Unable to render PDF canvas context.");
+          throw new Error("Não foi possível desenhar a página do PDF.");
         }
 
         canvas.width = Math.floor(viewport.width * outputScale);
@@ -234,7 +234,7 @@ export function PdfPageCanvas({
 
   return (
     <div
-      aria-label={`Rendered PDF page ${pageNumber}`}
+      aria-label={`Página ${pageNumber} do PDF`}
       className="absolute inset-0 flex items-center justify-center"
       role="img"
     >
@@ -249,13 +249,13 @@ export function PdfPageCanvas({
           <div className="well max-w-[320px] px-5 py-4">
             <p className="text-sm font-bold text-(--fg)">
               {renderState === "error"
-                ? "We couldn't render this PDF page."
-                : "Rendering document page..."}
+                ? "Não foi possível exibir esta página do PDF."
+                : "Carregando a página do documento..."}
             </p>
             <p className="mt-1.5 text-sm leading-6 text-(--secondary)">
               {renderState === "error"
-                ? "Reload the page or try this draft again in a moment."
-                : "Preparing the source PDF so placed fields stay aligned with the stored page size."}
+                ? "Recarregue a página ou tente novamente em instantes."
+                : "Preparando o PDF para que os campos fiquem alinhados com a página."}
             </p>
           </div>
         </div>

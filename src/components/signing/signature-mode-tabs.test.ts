@@ -130,8 +130,8 @@ test("Type mode links both Type and Draw tabs to existing tabpanels and exposes 
     );
   }
 
-  const typeTab = tabsByLabel.get("Type")!;
-  const drawTab = tabsByLabel.get("Draw")!;
+  const typeTab = tabsByLabel.get("Digitar")!;
+  const drawTab = tabsByLabel.get("Desenhar")!;
   const typePanel = panelsById.get(typeTab.attributes["aria-controls"])!;
   const drawPanel = panelsById.get(drawTab.attributes["aria-controls"])!;
 
@@ -158,8 +158,8 @@ test("Draw mode switches selection and keeps every tab aria-controls target reso
   const tabsByLabel = new Map(
     tabs.map((tab) => [tab.innerHtml.trim(), tab] as const),
   );
-  const typeTab = tabsByLabel.get("Type")!;
-  const drawTab = tabsByLabel.get("Draw")!;
+  const typeTab = tabsByLabel.get("Digitar")!;
+  const drawTab = tabsByLabel.get("Desenhar")!;
   const typePanel = panelsById.get(typeTab.attributes["aria-controls"])!;
   const drawPanel = panelsById.get(drawTab.attributes["aria-controls"])!;
 

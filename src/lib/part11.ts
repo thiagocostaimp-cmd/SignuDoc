@@ -394,18 +394,18 @@ export function describeSigningCredentialFailure(
   result: Omit<SigningPasswordFailure, "ok">,
 ): string {
   if (result.identityNotConfirmed) {
-    return "Your account cannot sign this document right now: an administrator has to confirm your identity, and your email address must be confirmed. Ask the sender or an administrator.";
+    return "Sua conta não pode assinar este documento agora: um administrador precisa confirmar sua identidade, e seu e-mail precisa estar confirmado. Fale com o remetente ou com um administrador.";
   }
 
   if (result.signerNameMismatch) {
-    return "This signing link was sent under a different name than your account's confirmed name. Part 11 signatures are made in the confirmed name, so this invitation cannot be signed. Ask the sender to void this envelope with a reason and send a new one in your confirmed name.";
+    return "Este link de assinatura foi enviado com um nome diferente do nome confirmado na sua conta. Assinaturas Part 11 são feitas com o nome confirmado, por isso este convite não pode ser assinado. Peça ao remetente para anular este envio, informando o motivo, e enviar um novo com o seu nome confirmado.";
   }
 
   if (result.locked) {
-    return `This account is locked for signing after ${MAX_SIGNING_PASSWORD_ATTEMPTS} wrong passwords. Ask an administrator to unlock it.`;
+    return `Esta conta foi bloqueada para assinar após ${MAX_SIGNING_PASSWORD_ATTEMPTS} senhas erradas. Peça a um administrador para desbloqueá-la.`;
   }
 
-  return `That email address or password is not right. ${result.attemptsLeft} ${result.attemptsLeft === 1 ? "try is" : "tries are"} left before the account is locked for signing.`;
+  return `O e-mail ou a senha estão incorretos. ${result.attemptsLeft === 1 ? "Resta 1 tentativa" : `Restam ${result.attemptsLeft} tentativas`} antes de a conta ser bloqueada para assinar.`;
 }
 
 /**

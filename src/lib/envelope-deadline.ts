@@ -102,6 +102,22 @@ const deadlineFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
+const signerDeadlineFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  month: "long",
+  timeZone: "UTC",
+  year: "numeric",
+});
+
+/** The deadline in Portuguese, for the emails signers receive. */
+export function formatSignerDeadline(unixTimestamp: number): string {
+  return `${signerDeadlineFormatter
+    .format(new Date(unixTimestamp * 1000))
+    .replace(/[\u00a0\u202f]/g, " ")} UTC`;
+}
+
 /** "December 12, 2026 at 9:20 PM UTC" */
 export function formatDeadline(unixTimestamp: number): string {
   return `${deadlineFormatter

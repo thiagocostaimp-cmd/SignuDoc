@@ -27,7 +27,7 @@ test("the manifestation gives the name, the UTC time and the meaning", () => {
       signatureMeaning: "approval",
       signedAt: Date.UTC(2026, 10, 13, 9, 5, 7) / 1000,
     }),
-    "Signed by Ada Lovelace | 2026-11-13 09:05:07 UTC | Meaning: Approval",
+    "Assinado por Ada Lovelace | 2026-11-13 09:05:07 UTC | Significado: Aprovação",
   );
 });
 
@@ -258,7 +258,7 @@ test("checkSigningCredentials distinguishes a previous-name invitation from an u
   });
   assert.match(
     describeSigningCredentialFailure(unconfirmedResult),
-    /an administrator has to confirm your identity/,
+    /um administrador precisa confirmar sua identidade/,
   );
 
   // 2. Once an admin confirms Casey Rivera, an invitation sent under the old
@@ -307,13 +307,13 @@ test("checkSigningCredentials distinguishes a previous-name invitation from an u
 
   assert.match(
     mismatchMessage,
-    /different name than your account's confirmed name/,
+    /nome diferente do nome confirmado na sua conta/,
   );
-  assert.match(mismatchMessage, /void this envelope with a reason/);
-  assert.match(mismatchMessage, /send a new one in your confirmed name/);
+  assert.match(mismatchMessage, /anular este envio, informando o motivo/);
+  assert.match(mismatchMessage, /enviar um novo com o seu nome confirmado/);
   assert.doesNotMatch(
     mismatchMessage,
-    /an administrator has to confirm your identity/,
+    /um administrador precisa confirmar sua identidade/,
   );
   // Does not disclose the confirmed name on an unauthenticated check.
   assert.doesNotMatch(mismatchMessage, /Casey Rivera/);
@@ -410,15 +410,15 @@ test("checkSigningCredentials distinguishes a previous-name invitation from an u
 test("describeSigningCredentialFailure covers locked and wrong-credential messages", () => {
   assert.match(
     describeSigningCredentialFailure({ attemptsLeft: 0, locked: true }),
-    /locked for signing after 5 wrong passwords/,
+    /bloqueada para assinar após 5 senhas erradas/,
   );
   assert.match(
     describeSigningCredentialFailure({ attemptsLeft: 1, locked: false }),
-    /1 try is left/,
+    /Resta 1 tentativa/,
   );
   assert.match(
     describeSigningCredentialFailure({ attemptsLeft: 3, locked: false }),
-    /3 tries are left/,
+    /Restam 3 tentativas/,
   );
 });
 

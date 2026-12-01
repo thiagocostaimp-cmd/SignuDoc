@@ -1,5 +1,5 @@
 import { type Branding } from "../branding.ts";
-import { formatDeadline } from "../envelope-deadline.ts";
+import { formatSignerDeadline } from "../envelope-deadline.ts";
 import { escapeHtml } from "../utils/html.ts";
 import { withUserEmailLegalFooter } from "./email-legal-footer.ts";
 import { type TransactionalEmailMessage } from "./email.ts";
@@ -27,7 +27,7 @@ export function buildDeadlineLine(
   expiresAt: number | null | undefined,
 ): string | null {
   return typeof expiresAt === "number"
-    ? `This request expires on ${formatDeadline(expiresAt)}.`
+    ? `Este pedido expira em ${formatSignerDeadline(expiresAt)}.`
     : null;
 }
 
@@ -37,16 +37,16 @@ export function describeRequestedAction(
 ) {
   return role === "approver"
     ? {
-        accountLine: "approve",
-        linkText: "Review and approve or reject the document",
-        noun: "approval",
-        verb: "approve",
+        accountLine: "aprovar",
+        linkText: "Analisar e aprovar ou rejeitar o documento",
+        noun: "aprovação",
+        verb: "aprovar",
       }
     : {
-        accountLine: "sign",
-        linkText: "Review and sign the document",
-        noun: "signature",
-        verb: "sign",
+        accountLine: "assinar",
+        linkText: "Analisar e assinar o documento",
+        noun: "assinatura",
+        verb: "assinar",
       };
 }
 
@@ -60,8 +60,8 @@ export function buildAccountLine(
   part11 = false,
 ): string {
   return part11
-    ? `You will be asked for the email address and password of your own ${productName} account to ${accountLine}.`
-    : `You do not need a ${productName} account to ${accountLine}.`;
+    ? `Para ${accountLine}, serão solicitados o e-mail e a senha da sua própria conta em ${productName}.`
+    : `Você não precisa de uma conta em ${productName} para ${accountLine}.`;
 }
 
 export function buildSigningInvitationEmail(
@@ -69,7 +69,7 @@ export function buildSigningInvitationEmail(
 ): TransactionalEmailMessage {
   const { productName } = input.branding;
   const action = describeRequestedAction(input.role);
-  const subject = `${input.senderName} requested your ${action.noun} on "${input.envelopeTitle}"`;
+  const subject = `${input.senderName} pediu sua ${action.noun} em "${input.envelopeTitle}"`;
   const deadlineLine = buildDeadlineLine(input.expiresAt);
   const accountLine = buildAccountLine(
     productName,
@@ -77,24 +77,24 @@ export function buildSigningInvitationEmail(
     input.part11,
   );
   const textBody = [
-    `Hi ${input.signerName},`,
+    `Olá, ${input.signerName},`,
     "",
-    `${input.senderName} sent you "${input.envelopeTitle}" through ${productName}.`,
+    `${input.senderName} enviou "${input.envelopeTitle}" para você por meio de ${productName}.`,
     "",
-    `${action.linkText} here:`,
+    `${action.linkText} aqui:`,
     input.signingUrl,
     ...(deadlineLine ? ["", deadlineLine] : []),
     "",
     accountLine,
-    "If you receive a newer invitation or reminder link, use the newest one.",
+    "Se você receber um link de convite ou lembrete mais recente, use o mais novo.",
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.signerName)},</p>`,
-    `<p>${escapeHtml(input.senderName)} sent you &ldquo;${escapeHtml(input.envelopeTitle)}&rdquo; through ${escapeHtml(productName)}.</p>`,
+    `<p>Olá, ${escapeHtml(input.signerName)},</p>`,
+    `<p>${escapeHtml(input.senderName)} enviou &ldquo;${escapeHtml(input.envelopeTitle)}&rdquo; para você por meio de ${escapeHtml(productName)}.</p>`,
     `<p><a href="${escapeHtml(input.signingUrl)}">${escapeHtml(action.linkText)}</a></p>`,
     deadlineLine ? `<p>${escapeHtml(deadlineLine)}</p>` : "",
     `<p>${escapeHtml(accountLine)}</p>`,
-    "<p>If you receive a newer invitation or reminder link, use the newest one.</p>",
+    "<p>Se você receber um link de convite ou lembrete mais recente, use o mais novo.</p>",
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
     {

@@ -41,14 +41,17 @@ export async function GET(
   });
 
   if (rateLimitResponse) {
-    return new NextResponse("Too many requests. Please try again soon.", {
-      headers: {
-        "cache-control": "private, no-store",
-        "content-type": "text/plain; charset=utf-8",
-        "retry-after": rateLimitResponse.headers.get("retry-after") ?? "60",
+    return new NextResponse(
+      "Muitas solicitações. Tente novamente em instantes.",
+      {
+        headers: {
+          "cache-control": "private, no-store",
+          "content-type": "text/plain; charset=utf-8",
+          "retry-after": rateLimitResponse.headers.get("retry-after") ?? "60",
+        },
+        status: 429,
       },
-      status: 429,
-    });
+    );
   }
 
   try {
@@ -86,7 +89,7 @@ export async function GET(
       path: request.url,
     });
 
-    return new NextResponse("Unable to start this download.", {
+    return new NextResponse("Não foi possível iniciar este download.", {
       headers: {
         "cache-control": "private, no-store",
         "content-type": "text/plain; charset=utf-8",

@@ -13,7 +13,8 @@ export const MIN_FIELD_OPTIONS = 2;
 export const MAX_RADIO_GROUP_BUTTONS = 20;
 export const MAX_NUMBER_ENTRY_LENGTH = 40;
 
-export const NUMBER_ENTRY_MESSAGE = "Enter a number, such as 1250 or 12.5.";
+export const NUMBER_ENTRY_MESSAGE =
+  "Digite um número sem separador de milhar, como 1250 ou 1250.50 (use ponto antes dos centavos).";
 
 // Plain digits with an optional sign and decimal part, or the same with a
 // comma between every three digits. A comma used as a decimal mark ("12,5")
@@ -226,7 +227,7 @@ export function countAnswerableFields<
 }
 
 export const DROPDOWN_ENTRY_MESSAGE =
-  "Choose one of the listed options in each dropdown.";
+  "Escolha uma das opções de cada lista suspensa.";
 
 /**
  * What is wrong with what a signer entered in a number or dropdown field,

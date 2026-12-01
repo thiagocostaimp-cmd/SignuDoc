@@ -502,11 +502,11 @@ async function extractPdfText(pdfBytes: Uint8Array): Promise<string> {
 function certificateEventEntries(
   text: string,
 ): Array<{ event: string; timestamp: string }> {
-  const section = text.slice(text.indexOf("Audit events"));
+  const section = text.slice(text.indexOf("Eventos de auditoria"));
 
   return [
     ...section.matchAll(
-      /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2} UTC) \| (\w+) \|/g,
+      /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2} UTC) \| ([^|]+?) \|/g,
     ),
   ].map((match) => ({ event: match[2]!, timestamp: match[1]! }));
 }
@@ -679,10 +679,10 @@ test("same-second create and send aligns sent audit timestamp with envelope.sent
   assert.deepEqual(
     certificateEventEntries(certificateText),
     [
-      { event: "created", timestamp: "2027-01-15T08:08:20 UTC" },
-      { event: "sent", timestamp: "2027-01-15T08:08:20 UTC" },
-      { event: "email_sent", timestamp: "2027-01-15T08:08:20 UTC" },
-      { event: "voided", timestamp: "2027-01-15T08:08:20 UTC" },
+      { event: "Envio criado", timestamp: "2027-01-15T08:08:20 UTC" },
+      { event: "Enviado", timestamp: "2027-01-15T08:08:20 UTC" },
+      { event: "E-mail enviado", timestamp: "2027-01-15T08:08:20 UTC" },
+      { event: "Anulado", timestamp: "2027-01-15T08:08:20 UTC" },
     ],
     certificateText,
   );

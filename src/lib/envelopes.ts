@@ -1730,19 +1730,19 @@ function buildVoidNotificationEmail(input: {
   /** The signer had already signed, so the document they signed won't be completed. */
   signerSigned?: boolean;
 }) {
-  const subject = `"${input.envelopeTitle}" was voided by ${input.senderName}`;
+  const subject = `"${input.envelopeTitle}" foi anulado por ${input.senderName}`;
   const outcome = input.signerSigned
-    ? "The signing process has been canceled, so the document you signed will not be completed. No further action is needed."
-    : "The signing process has been canceled. No further action is needed.";
+    ? "O processo de assinatura foi cancelado, portanto o documento que você assinou não será concluído. Nada mais precisa ser feito."
+    : "O processo de assinatura foi cancelado. Nada mais precisa ser feito.";
   const textBody = [
-    `Hi ${input.signerName},`,
+    `Olá, ${input.signerName},`,
     "",
-    `${input.senderName} voided "${input.envelopeTitle}" in ${input.branding.productName}.`,
+    `${input.senderName} anulou "${input.envelopeTitle}" em ${input.branding.productName}.`,
     outcome,
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.signerName)},</p>`,
-    `<p>${escapeHtml(input.senderName)} voided &ldquo;${escapeHtml(input.envelopeTitle)}&rdquo; in ${escapeHtml(input.branding.productName)}.</p>`,
+    `<p>Olá, ${escapeHtml(input.signerName)},</p>`,
+    `<p>${escapeHtml(input.senderName)} anulou &ldquo;${escapeHtml(input.envelopeTitle)}&rdquo; em ${escapeHtml(input.branding.productName)}.</p>`,
     `<p>${escapeHtml(outcome)}</p>`,
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
