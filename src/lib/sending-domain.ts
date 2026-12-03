@@ -174,7 +174,7 @@ export function buildSenderAddress(
       address: null,
       error: {
         field: "rootDomain",
-        message: "Enter a domain, such as acmecorp.com",
+        message: "Informe um domínio, como acmecorp.com",
       },
     };
   }
@@ -184,7 +184,7 @@ export function buildSenderAddress(
       address: null,
       error: {
         field: "rootDomain",
-        message: `Mail cannot be sent from ${rootDomain}. Use a domain your organization owns.`,
+        message: `Não é possível enviar e-mails de ${rootDomain}. Use um domínio que pertença à sua organização.`,
       },
     };
   }
@@ -196,7 +196,7 @@ export function buildSenderAddress(
       address: null,
       error: {
         field: "subdomain",
-        message: "Use letters, numbers and hyphens, such as sign",
+        message: "Use letras, números e hifens, como sign",
       },
     };
   }
@@ -208,8 +208,7 @@ export function buildSenderAddress(
       address: null,
       error: {
         field: "localPart",
-        message:
-          "Use letters, numbers, dots and hyphens, such as notifications",
+        message: "Use letras, números, pontos e hifens, como notifications",
       },
     };
   }

@@ -5,8 +5,8 @@
  */
 export function describeFilesToKeep(envelopeStatus: string): string {
   return envelopeStatus === "completed"
-    ? "the signed PDF and the certificate"
-    : "the certificate";
+    ? "o PDF assinado e o certificado"
+    : "o certificado";
 }
 
 /** "them" for the two files of a completed envelope, "it" for one. */

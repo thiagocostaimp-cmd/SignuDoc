@@ -40,7 +40,7 @@ test("the issuer may be given with its discovery path or a trailing slash", () =
     );
   }
 
-  assert.equal(readSsoConfig(sso)?.name, "single sign-on");
+  assert.equal(readSsoConfig(sso)?.name, "login único (SSO)");
   assert.equal(readSsoConfig({ ...sso, SSO_NAME: "Okta" })?.name, "Okta");
 });
 
@@ -87,13 +87,13 @@ test("describeSsoError explains pending local email confirmation for account_not
 
     assert.notEqual(
       withPasswordsOn,
-      "Single sign-on did not finish. Please try again.",
+      "O login único (SSO) não foi concluído. Tente novamente.",
     );
-    assert.match(withPasswordsOn, /email address must be confirmed/i);
-    assert.match(withPasswordsOn, /verification email/i);
+    assert.match(withPasswordsOn, /e-mail dela precisa ser confirmado/i);
+    assert.match(withPasswordsOn, /e-mail de verificação/i);
     assert.match(
       withPasswordsOn,
-      /log in with your password to send a fresh link/i,
+      /entre com sua senha para receber um novo link/i,
     );
     assert.equal(
       describeSsoError(code, { passwordSignIn: "on" }),
@@ -103,37 +103,37 @@ test("describeSsoError explains pending local email confirmation for account_not
     for (const passwordSignIn of ["off", "fallback"] as const) {
       const withoutPasswords = describeSsoError(code, { passwordSignIn });
 
-      assert.match(withoutPasswords, /email address must be confirmed/i);
-      assert.match(withoutPasswords, /verification email/i);
-      assert.doesNotMatch(withoutPasswords, /log in with your password/i);
+      assert.match(withoutPasswords, /e-mail dela precisa ser confirmado/i);
+      assert.match(withoutPasswords, /e-mail de verificação/i);
+      assert.doesNotMatch(withoutPasswords, /entre com sua senha/i);
     }
   }
 });
 
 test("describeSsoError keeps cancellation, policy, and fallback messages accurate", () => {
-  assert.equal(describeSsoError("access_denied"), "Sign-in was cancelled.");
+  assert.equal(describeSsoError("access_denied"), "A entrada foi cancelada.");
   assert.match(
     describeSsoError("signup_closed"),
-    /sign-up rule does not let it make one/,
+    /regra de cadastro deste site não permite criar uma/,
   );
   assert.match(
     describeSsoError("signup_domain_not_allowed"),
-    /sign-up rule does not let it make one/,
+    /regra de cadastro deste site não permite criar uma/,
   );
   assert.match(
     describeSsoError("email_not_found"),
-    /did not share an email address/,
+    /não informou um endereço de e-mail/,
   );
   assert.match(
     describeSsoError("account_already_linked_to_different_user"),
-    /already tied to a different account/,
+    /já está vinculado a outra conta/,
   );
   assert.equal(
     describeSsoError("unknown_error"),
-    "Single sign-on did not finish. Please try again.",
+    "O login único (SSO) não foi concluído. Tente novamente.",
   );
   assert.equal(
     describeSsoError(""),
-    "Single sign-on did not finish. Please try again.",
+    "O login único (SSO) não foi concluído. Tente novamente.",
   );
 });

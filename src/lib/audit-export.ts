@@ -77,7 +77,7 @@ export async function exportEnvelopeAuditCsv(
   );
 
   if (!envelope) {
-    throw new AuditExportError("Envelope not found.", 404);
+    throw new AuditExportError("Envio não encontrado.", 404);
   }
 
   const rows = await queryMany<{

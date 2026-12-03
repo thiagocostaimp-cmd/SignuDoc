@@ -526,7 +526,7 @@ test("a bad row is skipped while the rest send", async () => {
     result.rows.map((row) => [row.status, row.reason, Boolean(row.envelopeId)]),
     [
       ["sent", null, true],
-      ["skipped", "Enter a valid email address.", false],
+      ["skipped", "Informe um endereço de e-mail válido.", false],
       ["sent", null, true],
     ],
   );
@@ -624,7 +624,7 @@ test("Part 11 mode skips a row whose signer has no verified account", async () =
 
     assert.equal(result.summary.sent, 0);
     assert.equal(result.summary.skipped, 1);
-    assert.match(result.rows[0]?.reason ?? "", /needs an account/);
+    assert.match(result.rows[0]?.reason ?? "", /precisa de uma conta/);
     assert.equal(await countEnvelopes(userId), before);
   } finally {
     if (previous.rowCount) {
@@ -687,7 +687,7 @@ test("retrying a confirmed Part 11 batch keeps a skipped row skipped after the s
     assert.ok(first.rows[0]?.envelopeId);
     assert.equal(first.rows[1]?.status, "skipped");
     assert.equal(first.rows[1]?.envelopeId, null);
-    assert.match(first.rows[1]?.reason ?? "", /needs an account/);
+    assert.match(first.rows[1]?.reason ?? "", /precisa de uma conta/);
     assert.equal(afterFirst, before + 1);
 
     const storedSkipped = await database.query<{
@@ -799,7 +799,7 @@ test("a Part 11 row goes out only in the confirmed person's name, and is signed 
     assert.equal(refused.rows[0]?.status, "skipped");
     assert.match(
       refused.rows[0]?.reason ?? "",
-      /confirmed as Alice Account Holder/,
+      /confirmada com o nome Alice Account Holder/,
     );
 
     // The same person written another way still goes.
@@ -936,7 +936,7 @@ test("a template with no signature field is refused before any row is ready", as
     (error: unknown) =>
       error instanceof BulkSendError &&
       error.statusCode === 400 &&
-      /Signature field/.test(error.message),
+      /campo de assinatura/.test(error.message),
   );
   await assert.rejects(
     bulkSendFromTemplate(userId, template.id, confirmBody(csv), {
@@ -944,7 +944,8 @@ test("a template with no signature field is refused before any row is ready", as
       sender: senderFor(userId),
     }),
     (error: unknown) =>
-      error instanceof BulkSendError && /Signature field/.test(error.message),
+      error instanceof BulkSendError &&
+      /campo de assinatura/.test(error.message),
   );
   assert.equal(await countEnvelopes(userId), 1);
 });
@@ -987,7 +988,7 @@ test("in Part 11 mode a template whose signers share a step is refused before an
         (error: unknown) =>
           error instanceof BulkSendError &&
           error.statusCode === 400 &&
-          /one signer after another/.test(error.message),
+          /assinam um de cada vez/.test(error.message),
       );
     }
 
@@ -1064,7 +1065,9 @@ test("a template with an unreadable dropdown is refused on preview and leaves ze
     (error: unknown) =>
       error instanceof BulkSendError &&
       error.statusCode === 400 &&
-      /dropdown for Signer on page 1 is too small/.test(error.message),
+      /lista suspensa de Signer na página 1 é pequena demais/.test(
+        error.message,
+      ),
   );
   await assert.rejects(
     bulkSendFromTemplate(userId, narrowTemplate.id, confirmBody(csv), {
@@ -1074,7 +1077,9 @@ test("a template with an unreadable dropdown is refused on preview and leaves ze
     (error: unknown) =>
       error instanceof BulkSendError &&
       error.statusCode === 400 &&
-      /dropdown for Signer on page 1 is too small/.test(error.message),
+      /lista suspensa de Signer na página 1 é pequena demais/.test(
+        error.message,
+      ),
   );
   assert.equal(await countEnvelopes(userId), 1);
   assert.equal((await capturedInvitations()).length, invitationsBefore);
@@ -1328,7 +1333,7 @@ test("an unexpected row failure is logged and kept for the sender", async () => 
     );
 
     assert.equal(result.rows[0]?.status, "failed");
-    assert.equal(result.rows[0]?.reason, "Unable to send this envelope.");
+    assert.equal(result.rows[0]?.reason, "Não foi possível fazer este envio.");
     assert.equal(
       errors.some((entry) =>
         JSON.stringify(entry).includes("template_bulk_send_row_failure"),

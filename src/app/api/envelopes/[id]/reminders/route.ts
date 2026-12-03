@@ -58,8 +58,7 @@ export async function POST(
   if (!parsed.success) {
     return NextResponse.json(
       {
-        error:
-          "Choose reminders between 1 and 30 days apart, or turn them off.",
+        error: "Escolha lembretes com intervalo de 1 a 30 dias ou desative-os.",
       },
       { headers: noStore, status: 400 },
     );
@@ -91,7 +90,7 @@ export async function POST(
     });
 
     return NextResponse.json(
-      { error: "Unable to change the reminders." },
+      { error: "Não foi possível alterar os lembretes." },
       { headers: noStore, status: 500 },
     );
   }

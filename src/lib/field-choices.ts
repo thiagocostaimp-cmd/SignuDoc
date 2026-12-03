@@ -193,8 +193,8 @@ export function describeChoiceFieldProblem(
   signerName: string,
 ): string {
   return problem.kind === "dropdown_options"
-    ? `A dropdown for ${signerName} needs at least two choices. Select it and add them.`
-    : `A radio button for ${signerName} is on its own. Add another button to its group, or remove it.`;
+    ? `A lista suspensa de ${signerName} precisa de pelo menos duas opções. Selecione-a e adicione as opções.`
+    : `Há um botão de opção de ${signerName} sozinho no grupo. Adicione outro botão ao grupo ou remova-o.`;
 }
 
 /**

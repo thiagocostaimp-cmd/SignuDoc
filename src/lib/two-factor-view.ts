@@ -19,7 +19,7 @@ export type TwoFactorPanelView =
       canManage: false;
       description: string;
       mode: "sso-only";
-      statusLabel: "Managed by identity provider";
+      statusLabel: "Gerenciada pelo provedor de identidade";
       statusTone: "neutral";
     }
   | {
@@ -27,7 +27,7 @@ export type TwoFactorPanelView =
       canManage: true;
       description: string;
       mode: "password";
-      statusLabel: "Off" | "On";
+      statusLabel: "Desativada" | "Ativada";
       statusTone: "neutral" | "success";
     };
 
@@ -36,7 +36,11 @@ function formatSsoProviderQualifier(
 ): string {
   const trimmed = ssoProviderName?.trim() ?? "";
 
-  if (trimmed.length === 0 || trimmed.toLowerCase() === "single sign-on") {
+  if (
+    trimmed.length === 0 ||
+    trimmed.toLowerCase() === "single sign-on" ||
+    trimmed.toLowerCase() === "login único (sso)"
+  ) {
     return "";
   }
 
@@ -62,15 +66,15 @@ export function describeTwoFactorPanel({
   if (!hasPassword) {
     const providerQualifier = formatSsoProviderQualifier(ssoProviderName);
     const requirementNote = required
-      ? " The organization's two-step sign-in requirement applies only to accounts with a password, so it does not apply to this account."
+      ? " A exigência de verificação em duas etapas da organização vale apenas para contas com senha, por isso não se aplica a esta conta."
       : "";
 
     return {
       canDisable: false,
       canManage: false,
-      description: `This account signs in with single sign-on${providerQualifier} and has no ${productName} password. Two-step sign-in is managed by your identity provider instead of here.${requirementNote}`,
+      description: `Esta conta entra com ${providerQualifier ? "login único" : "login único (SSO)"}${providerQualifier} e não tem senha no ${productName}. A verificação em duas etapas é gerenciada pelo seu provedor de identidade, e não aqui.${requirementNote}`,
       mode: "sso-only",
-      statusLabel: "Managed by identity provider",
+      statusLabel: "Gerenciada pelo provedor de identidade",
       statusTone: "neutral",
     };
   }
@@ -78,9 +82,9 @@ export function describeTwoFactorPanel({
   return {
     canDisable: enabled && !required,
     canManage: true,
-    description: `After your password, ${productName} asks for a 6-digit code from an authenticator app on your phone, such as 1Password, Google Authenticator or Microsoft Authenticator. Someone who learns your password still cannot sign in.${required ? " Your organization requires it." : ""}`,
+    description: `Depois da senha, o ${productName} pede um código de 6 dígitos de um aplicativo autenticador no seu celular, como 1Password, Google Authenticator ou Microsoft Authenticator. Quem descobrir sua senha ainda assim não consegue entrar.${required ? " Sua organização exige essa verificação." : ""}`,
     mode: "password",
-    statusLabel: enabled ? "On" : "Off",
+    statusLabel: enabled ? "Ativada" : "Desativada",
     statusTone: enabled ? "success" : "neutral",
   };
 }

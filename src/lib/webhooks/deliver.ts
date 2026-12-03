@@ -167,7 +167,7 @@ async function failAbandonedLastTries(database: DbExecutor, now: number) {
     `
       UPDATE webhook_deliveries
       SET status = 'failed', next_attempt_at = NULL, locked_until = NULL,
-          last_error = 'The last try did not finish.', updated_at = $1
+          last_error = 'A última tentativa não foi concluída.', updated_at = $1
       WHERE status = 'pending'
         AND (attempts >= $2 OR (event_type = $3 AND attempts > 0))
         AND (locked_until IS NULL OR locked_until <= $1)
@@ -224,7 +224,7 @@ function describeFailure(result: WebhookPostResult): string {
 
   const body = result.body.trim();
 
-  return `Answered ${String(result.status)}${body ? `: ${body}` : ""}`;
+  return `Resposta ${String(result.status)}${body ? `: ${body}` : ""}`;
 }
 
 async function recordOutcome(
@@ -315,7 +315,7 @@ async function sendOne(
     await recordOutcome(
       database,
       delivery,
-      { kind: "dropped", reason: "The change it reported was undone." },
+      { kind: "dropped", reason: "A alteração informada foi desfeita." },
       nowInSeconds(),
     );
     return "dropped";
@@ -325,7 +325,7 @@ async function sendOne(
     await recordOutcome(
       database,
       delivery,
-      { kind: "dropped", reason: "The envelope was deleted." },
+      { kind: "dropped", reason: "O envio foi excluído." },
       nowInSeconds(),
     );
     return "dropped";
@@ -338,7 +338,7 @@ async function sendOne(
       await recordOutcome(
         database,
         delivery,
-        { kind: "dropped", reason: "The envelope was deleted." },
+        { kind: "dropped", reason: "O envio foi excluído." },
         nowInSeconds(),
       );
       return "dropped";
@@ -371,7 +371,7 @@ async function sendOne(
       delivery,
       {
         error:
-          "The signing secret can no longer be read (the auth secret changed). Rotate the endpoint's secret in Settings.",
+          "Não é mais possível ler o segredo de assinatura (o segredo de autenticação mudou). Gere um novo segredo para o endpoint em Configurações.",
         kind: "failed",
         status: null,
       },
@@ -626,7 +626,7 @@ export async function sendTestWebhook(
   return (
     row ?? {
       id,
-      lastError: "Not sent.",
+      lastError: "Não enviado.",
       lastStatusCode: null,
       status: "failed",
     }

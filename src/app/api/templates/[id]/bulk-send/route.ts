@@ -42,7 +42,7 @@ export async function POST(request: Request, context: BulkSendRouteContext) {
 
   if (bodyBytes === null) {
     return NextResponse.json(
-      { error: "This CSV is too large to send in one batch." },
+      { error: "Este CSV é grande demais para ser enviado em um único lote." },
       { status: 413 },
     );
   }
@@ -55,7 +55,7 @@ export async function POST(request: Request, context: BulkSendRouteContext) {
     };
   } catch {
     return NextResponse.json(
-      { error: "This request was not valid JSON." },
+      { error: "O pedido não é um JSON válido." },
       { status: 400 },
     );
   }
@@ -101,7 +101,10 @@ export async function POST(request: Request, context: BulkSendRouteContext) {
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: error.issues[0]?.message ?? "Invalid bulk send request." },
+        {
+          error:
+            error.issues[0]?.message ?? "Pedido de envio em lote inválido.",
+        },
         { status: 400 },
       );
     }
@@ -130,7 +133,7 @@ export async function POST(request: Request, context: BulkSendRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "Unable to send this template to many people." },
+      { error: "Não foi possível enviar este modelo para várias pessoas." },
       { status: 500 },
     );
   }

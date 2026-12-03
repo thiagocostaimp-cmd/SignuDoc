@@ -611,7 +611,7 @@ test("a last try that never finished is marked failed, not sent again", async ()
 
   assert.equal(received.length, 0);
   assert.equal(after!.status, "failed");
-  assert.match(after!.lastError ?? "", /did not finish/);
+  assert.match(after!.lastError ?? "", /não foi concluída/);
 });
 
 test("deliveries waiting for an endpoint that is off are not due", async () => {
@@ -753,7 +753,7 @@ test("after a rotation both secrets sign, and an unreadable secret says so", asy
   assert.equal(received.length, 1);
   assert.match(
     rows.find((row) => row.status !== "delivered")?.lastError ?? "",
-    /Rotate/,
+    /Gere um novo segredo/,
   );
 });
 
@@ -767,7 +767,9 @@ test("a second new secret waits until the old one's day is over", async () => {
     (error: unknown) =>
       error instanceof WebhookEndpointError &&
       error.statusCode === 409 &&
-      /old secret still signs until/.test(error.message),
+      /segredo antigo deste endpoint continua assinando até/.test(
+        error.message,
+      ),
   );
 
   // The secret from before the switch-over still signs.

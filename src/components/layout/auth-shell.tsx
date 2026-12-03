@@ -22,13 +22,13 @@ function getAuthNavAction(pathname: string): AuthNavAction {
   if (pathname === "/signup") {
     return {
       href: "/login",
-      label: "Log in",
+      label: "Entrar",
     };
   }
 
   return {
     href: "/signup",
-    label: "Sign up",
+    label: "Criar conta",
   };
 }
 
@@ -36,7 +36,7 @@ export function AuthShell({ children }: AuthShellProps) {
   const pathname = usePathname() ?? "/login";
   const { signupAvailable } = useBranding();
   const navAction = getAuthNavAction(pathname);
-  // No "Sign up" link to a page that would only say sign-up is closed.
+  // No "Criar conta" link to a page that would only say sign-up is closed.
   const showNavAction = navAction.href !== "/signup" || signupAvailable;
 
   return (
@@ -45,7 +45,7 @@ export function AuthShell({ children }: AuthShellProps) {
         <div className="page-width flex items-center justify-between gap-4 py-4">
           <Brand href="/" />
           <nav
-            aria-label="Public navigation"
+            aria-label="Navegação pública"
             className="flex items-center gap-3"
           >
             <PublicSessionMenu>

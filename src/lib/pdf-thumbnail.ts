@@ -50,7 +50,7 @@ export async function renderPdfThumbnail(
     const context = canvas.getContext("2d");
 
     if (!context) {
-      throw new Error("Unable to create a thumbnail canvas.");
+      throw new Error("Não foi possível criar a área de desenho da miniatura.");
     }
 
     // A JPEG has no transparency: without this a page with no background
@@ -67,7 +67,7 @@ export async function renderPdfThumbnail(
           if (blob) {
             resolve(blob);
           } else {
-            reject(new Error("Unable to encode the thumbnail."));
+            reject(new Error("Não foi possível codificar a miniatura."));
           }
         },
         "image/jpeg",

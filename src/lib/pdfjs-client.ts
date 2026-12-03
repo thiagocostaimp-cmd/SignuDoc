@@ -17,14 +17,16 @@ function createRenderContext(width: number, height: number) {
     const context = canvas.getContext("2d");
 
     if (!context) {
-      throw new Error("Unable to create an offscreen PDF preview context.");
+      throw new Error(
+        "Não foi possível criar a pré-visualização do PDF em segundo plano.",
+      );
     }
 
     return context;
   }
 
   if (typeof document === "undefined") {
-    throw new Error("Unable to create a PDF preview context.");
+    throw new Error("Não foi possível criar a pré-visualização do PDF.");
   }
 
   const canvas = document.createElement("canvas");
@@ -34,7 +36,7 @@ function createRenderContext(width: number, height: number) {
   const context = canvas.getContext("2d");
 
   if (!context) {
-    throw new Error("Unable to create a PDF preview context.");
+    throw new Error("Não foi possível criar a pré-visualização do PDF.");
   }
 
   return context;

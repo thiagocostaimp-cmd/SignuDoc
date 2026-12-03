@@ -773,7 +773,7 @@ test("an envelope of approvers only, or with approvers in Part 11 mode or with a
     ),
     (error: unknown) =>
       error instanceof EnvelopeMutationError &&
-      /place fields/.test(error.message),
+      /posicione os campos/.test(error.message),
   );
 
   // The sender is told why on the review page, which is where the rule
@@ -785,7 +785,10 @@ test("an envelope of approvers only, or with approvers in Part 11 mode or with a
   );
 
   assert.equal(review?.canSend, false);
-  assert.match(review?.disabledReason ?? "", /Add at least one signer/);
+  assert.match(
+    review?.disabledReason ?? "",
+    /Adicione pelo menos um signatário/,
+  );
 
   const provider = await createDraft();
 
@@ -808,7 +811,9 @@ test("an envelope of approvers only, or with approvers in Part 11 mode or with a
     ),
     (error: unknown) =>
       error instanceof EnvelopeMutationError &&
-      /Approvers work with SignuDoc signatures only/.test(error.message),
+      /Aprovadores funcionam apenas com assinaturas do SignuDoc/.test(
+        error.message,
+      ),
   );
 
   const part11 = await createDraft();
@@ -844,7 +849,7 @@ test("an envelope of approvers only, or with approvers in Part 11 mode or with a
       ),
       (error: unknown) =>
         error instanceof EnvelopeMutationError &&
-        /Part 11 mode has no approvers/.test(error.message),
+        /O modo Part 11 não tem aprovadores/.test(error.message),
     );
   } finally {
     if (before.rowCount === 0) {

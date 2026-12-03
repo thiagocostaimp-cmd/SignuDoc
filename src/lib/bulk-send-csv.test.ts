@@ -77,7 +77,7 @@ test("the example CSV round-trips for role names a spreadsheet would read as for
   const parsed = parseBulkSendCsv(csv, roles, "Lease");
 
   assert.equal(parsed.error, null);
-  assert.equal(parsed.rows[0]?.signers[0]?.name, "- Client person");
+  assert.equal(parsed.rows[0]?.signers[0]?.name, "- Client exemplo");
   assert.match(csv, /^- Client name,- Client email,=Vendor name,/);
 });
 
@@ -124,8 +124,8 @@ test("roles that differ only in spacing keep their own columns", () => {
   assert.deepEqual(
     example.rows[0]?.signers.map((signer) => [signer.roleName, signer.email]),
     [
-      ["Client Advisor", "signer1@company.com"],
-      ["Client  Advisor", "signer2@company.com"],
+      ["Client Advisor", "signatario1@empresa.com"],
+      ["Client  Advisor", "signatario2@empresa.com"],
     ],
   );
 
@@ -174,11 +174,11 @@ test("a partly filled copy recipient is refused, and a late preview does not mat
   );
   assert.match(
     copyRecipientPairError("Zofia Copy", "") ?? "",
-    /copy recipient's email/,
+    /e-mail do destinatário em cópia/,
   );
   assert.match(
     copyRecipientPairError("", "zofia@example.test") ?? "",
-    /copy recipient's name/,
+    /nome do destinatário em cópia/,
   );
 
   const checked = {
@@ -209,7 +209,7 @@ test("the header is refused when a signer's columns are missing", () => {
   );
   assert.equal(
     parseBulkSendCsv("name,email\n", oneRole, "NDA").error,
-    "Add at least one person.",
+    "Adicione pelo menos uma pessoa.",
   );
 });
 
@@ -233,11 +233,11 @@ test("a missing name, a bad email, a duplicate row and a duplicate address are s
     rows.map((row) => [row.rowNumber, row.status, row.reason]),
     [
       [1, "ok", null],
-      [2, "skipped", "Name is required."],
-      [3, "skipped", "Enter a valid email address."],
-      [4, "skipped", "This row is the same as row 1."],
+      [2, "skipped", "O nome é obrigatório."],
+      [3, "skipped", "Informe um endereço de e-mail válido."],
+      [4, "skipped", "Esta linha é igual à linha 1."],
       [5, "ok", null],
-      [6, "skipped", "This row is the same as row 5."],
+      [6, "skipped", "Esta linha é igual à linha 5."],
     ],
   );
 
@@ -272,7 +272,7 @@ test("a title that is too long is skipped, and a copy recipient's address cannot
   );
 
   assert.equal(copyClash[0]?.status, "skipped");
-  assert.match(copyClash[0]?.reason ?? "", /copy recipient/);
+  assert.match(copyClash[0]?.reason ?? "", /destinatário em cópia/);
 });
 
 test("the 201st row is skipped and the first 200 stay", () => {

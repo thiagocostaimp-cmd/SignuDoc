@@ -224,7 +224,7 @@ test("submitPublicContactMessage returns 503 instead of throwing an unhandled co
           assert.equal(error.statusCode, 503);
           assert.equal(
             error.message,
-            "Contact form is temporarily unavailable.",
+            "O formulário de contato está temporariamente indisponível.",
           );
           return true;
         },

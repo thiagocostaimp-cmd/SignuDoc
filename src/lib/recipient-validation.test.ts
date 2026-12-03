@@ -8,18 +8,24 @@ import {
 } from "./recipient-validation.ts";
 
 test("names and addresses the server refuses are caught first (issue #211)", () => {
-  assert.equal(describeNameProblem(" "), "Name is required");
+  assert.equal(describeNameProblem(" "), "O nome é obrigatório");
   assert.equal(
     describeNameProblem("a".repeat(121)),
-    "Use 120 characters or fewer",
+    "Use no máximo 120 caracteres",
   );
   assert.equal(describeNameProblem("a".repeat(120)), null);
   assert.equal(
     describeEmailProblem(`${"e".repeat(310)}@example.com`),
-    "Use 320 characters or fewer",
+    "Use no máximo 320 caracteres",
   );
-  assert.equal(describeEmailProblem("a@b.c"), "Enter a valid email address");
-  assert.equal(describeEmailProblem(""), "Enter a valid email address");
+  assert.equal(
+    describeEmailProblem("a@b.c"),
+    "Informe um endereço de e-mail válido",
+  );
+  assert.equal(
+    describeEmailProblem(""),
+    "Informe um endereço de e-mail válido",
+  );
   assert.equal(describeEmailProblem(" avery@example.com "), null);
 });
 

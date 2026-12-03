@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ShellButton } from "@/components/shared/form-shell";
 import { describeSsoError } from "@/lib/auth/sso-errors";
 
-// "Continue with <provider>": hands the visitor to the organization's
+// "Continuar com <provider>": hands the visitor to the organization's
 // identity provider (lib/auth/sso.ts). Better Auth sends them back to
 // /api/auth/callback/sso, and from there to the dashboard, or to the sign-in
 // page with ?error= when it did not work.
@@ -70,7 +70,7 @@ export function SsoButton({
       type="button"
       variant={variant}
     >
-      {label ?? `Continue with ${sso.name}`}
+      {label ?? `Continuar com ${sso.name}`}
     </ShellButton>
   );
 }

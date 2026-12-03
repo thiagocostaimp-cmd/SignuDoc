@@ -111,7 +111,7 @@ export function readSsoConfig(env: EnvSource = process.env): SsoConfig | null {
     clientSecret,
     discoveryUrl: `${issuer}/.well-known/openid-configuration`,
     issuer,
-    name: readEnv(env, "SSO_NAME") ?? "single sign-on",
+    name: readEnv(env, "SSO_NAME") ?? "login único (SSO)",
   };
 }
 

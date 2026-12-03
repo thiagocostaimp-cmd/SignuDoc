@@ -262,7 +262,7 @@ test("a reminder is refused once the deadline has passed", async () => {
     (error: unknown) => {
       assert.ok(error instanceof ReminderMutationError);
       assert.equal(error.statusCode, 409);
-      assert.match(error.message, /^This request expired on /);
+      assert.match(error.message, /^O prazo deste pedido terminou em /);
       return true;
     },
   );
@@ -286,8 +286,11 @@ test("the daily job tells the sender once that a deadline passed", async () => {
   assert.equal(first.expiryNoticeFailures.length, 0);
   assert.equal(mine.length, 1);
   assert.equal(mine[0]?.template, "expiry_notice");
-  assert.equal(mine[0]?.subject, '"Lease" expired before everyone signed');
-  assert.match(mine[0]?.textBody ?? "", /still waiting on Riley Recipient \(/);
+  assert.equal(
+    mine[0]?.subject,
+    'O prazo de "Lease" terminou antes de todos assinarem',
+  );
+  assert.match(mine[0]?.textBody ?? "", /Ainda faltavam: Riley Recipient \(/);
   assert.match(
     mine[0]?.textBody ?? "",
     new RegExp(`/envelopes/${expired.envelopeId}$`),
@@ -381,12 +384,12 @@ test("expiry notices for embedded envelopes explain requesting a fresh link inst
   assert.ok(emailedNotice);
   assert.doesNotMatch(
     embeddedNotice.textBody,
-    /The signing link that was already sent will work again\./,
+    /O link de assinatura já enviado voltará a funcionar\./,
   );
-  assert.match(embeddedNotice.textBody, /request a fresh signing link/);
+  assert.match(embeddedNotice.textBody, /pedir um novo link/);
   assert.match(
     emailedNotice.textBody,
-    /The signing link that was already sent will work again\./,
+    /O link de assinatura já enviado voltará a funcionar\./,
   );
 });
 
@@ -864,7 +867,7 @@ test("a reminder with no email provider is refused before the signer's link is r
       (error: unknown) => {
         assert.ok(error instanceof ReminderMutationError);
         assert.equal(error.statusCode, 503);
-        assert.match(error.message, /Email is not set up yet/);
+        assert.match(error.message, /O e-mail ainda não está configurado/);
         return true;
       },
     );

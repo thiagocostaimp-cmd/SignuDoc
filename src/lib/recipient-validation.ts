@@ -11,21 +11,21 @@ export const MAX_RECIPIENT_EMAIL_LENGTH = 320;
 /** Why a recipient's name would be refused, or null when it is fine. */
 export function describeNameProblem(name: string): string | null {
   if (name.trim().length === 0) {
-    return "Name is required";
+    return "O nome é obrigatório";
   }
 
   return nameSchema.safeParse(name).success
     ? null
-    : `Use ${String(MAX_RECIPIENT_NAME_LENGTH)} characters or fewer`;
+    : `Use no máximo ${String(MAX_RECIPIENT_NAME_LENGTH)} caracteres`;
 }
 
 /** Why an email address would be refused, or null when it is fine. */
 export function describeEmailProblem(email: string): string | null {
   if (email.trim().length > MAX_RECIPIENT_EMAIL_LENGTH) {
-    return `Use ${String(MAX_RECIPIENT_EMAIL_LENGTH)} characters or fewer`;
+    return `Use no máximo ${String(MAX_RECIPIENT_EMAIL_LENGTH)} caracteres`;
   }
 
   return emailSchema.safeParse(email).success
     ? null
-    : "Enter a valid email address";
+    : "Informe um endereço de e-mail válido";
 }

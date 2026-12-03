@@ -27,7 +27,10 @@ async function openDraftPdfCacheDatabase(): Promise<IDBDatabase | null> {
     );
 
     request.onerror = () => {
-      reject(request.error ?? new Error("Unable to open the draft PDF cache."));
+      reject(
+        request.error ??
+          new Error("Não foi possível abrir o cache de PDF do rascunho."),
+      );
     };
 
     request.onupgradeneeded = () => {
@@ -62,7 +65,9 @@ function runDraftPdfCacheTransaction<T>(
     request.onerror = () => {
       reject(
         request.error ??
-          new Error("Unable to complete the draft PDF cache request."),
+          new Error(
+            "Não foi possível concluir a solicitação ao cache de PDF do rascunho.",
+          ),
       );
     };
 
@@ -73,7 +78,9 @@ function runDraftPdfCacheTransaction<T>(
     transaction.onerror = () => {
       reject(
         transaction.error ??
-          new Error("Unable to complete the draft PDF cache transaction."),
+          new Error(
+            "Não foi possível concluir a transação no cache de PDF do rascunho.",
+          ),
       );
     };
 

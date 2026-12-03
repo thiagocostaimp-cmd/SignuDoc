@@ -224,7 +224,7 @@ type SendDraftEnvelopeOptions = {
 };
 
 export const draftRecipientsChangedMessage =
-  "This draft's recipients were changed after the list was confirmed, so it was not sent. Check the draft and send it from there.";
+  "Os destinatários deste rascunho mudaram depois que a lista foi confirmada, por isso ele não foi enviado. Confira o rascunho e envie por lá.";
 
 type VoidEnvelopeOptions = {
   database?: DbPool;
@@ -623,25 +623,25 @@ const TIMELINE_TONE_MAP: Record<
   voided: "danger",
 };
 
-const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "short",
+const shortDateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
   timeZone: "UTC",
   year: "numeric",
 });
 
-const longDateFormatter = new Intl.DateTimeFormat("en-US", {
+const longDateFormatter = new Intl.DateTimeFormat("pt-BR", {
   day: "numeric",
   month: "long",
   timeZone: "UTC",
   year: "numeric",
 });
 
-const timelineDateFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  hour: "numeric",
+const timelineDateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  hour: "2-digit",
   minute: "2-digit",
-  month: "short",
+  month: "2-digit",
   timeZone: "UTC",
 });
 
@@ -821,11 +821,11 @@ export async function copyEnvelopeToDraft(
   );
 
   if (!envelope) {
-    throw new EnvelopeMutationError("Envelope not found.", 404);
+    throw new EnvelopeMutationError("Envio não encontrado.", 404);
   }
 
   if (envelope.status === "draft") {
-    throw new EnvelopeMutationError("Draft envelopes cannot be copied.", 409);
+    throw new EnvelopeMutationError("Rascunhos não podem ser copiados.", 409);
   }
 
   let sourcePdf: Uint8Array;
@@ -835,7 +835,7 @@ export async function copyEnvelopeToDraft(
   } catch (error) {
     if (error instanceof StorageObjectNotFoundError) {
       throw new EnvelopeMutationError(
-        "This envelope's document is no longer available, so it cannot be copied.",
+        "O documento deste envio não está mais disponível, por isso ele não pode ser copiado.",
         409,
       );
     }
@@ -873,12 +873,12 @@ export async function copyEnvelopeToDraft(
       );
 
       if (!source) {
-        throw new EnvelopeMutationError("Envelope not found.", 404);
+        throw new EnvelopeMutationError("Envio não encontrado.", 404);
       }
 
       if (source.status === "draft") {
         throw new EnvelopeMutationError(
-          "Draft envelopes cannot be copied.",
+          "Rascunhos não podem ser copiados.",
           409,
         );
       }
@@ -902,7 +902,7 @@ export async function copyEnvelopeToDraft(
       for (const field of fields) {
         if (!signerIdBySourceId.has(field.signerId)) {
           throw new EnvelopeMutationError(
-            "This envelope cannot be copied.",
+            "Este envio não pode ser copiado.",
             409,
           );
         }
@@ -1212,10 +1212,10 @@ function formatTimelineTimestamp(timestamp: number): string {
 
 function formatFileSize(sizeBytes: number): string {
   if (sizeBytes < 1024 * 1024) {
-    return `${(sizeBytes / 1024).toFixed(1)} KB`;
+    return `${(sizeBytes / 1024).toFixed(1).replace(".", ",")} KB`;
   }
 
-  return `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(sizeBytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
 }
 
 async function getEnvelopeByIdForUser(
@@ -1511,7 +1511,7 @@ function buildDashboardContextLine(
 ): string {
   if (envelope.status === "completed") {
     const sentTo = signers.map((signer) => signer.email).join(", ");
-    return sentTo.length > 0 ? `Sent to: ${sentTo}` : "Sent to: —";
+    return sentTo.length > 0 ? `Enviado para: ${sentTo}` : "Enviado para: —";
   }
 
   if (envelope.status === "sent") {
@@ -1528,32 +1528,32 @@ function buildDashboardContextLine(
         : "—";
 
     if (isEnvelopeExpired(envelope, Math.floor(Date.now() / 1000))) {
-      return `Expired ${formatShortDate(envelope.expiresAt!)} · was waiting on: ${waitingOn}`;
+      return `Prazo encerrado em ${formatShortDate(envelope.expiresAt!)} · aguardava: ${waitingOn}`;
     }
 
-    return `Waiting on: ${waitingOn}`;
+    return `Aguardando: ${waitingOn}`;
   }
 
   if (envelope.status === "declined") {
     const declinedSigner = signers.find(
       (signer) => signer.status === "declined",
     );
-    return `${declinedSigner?.role === "approver" ? "Rejected" : "Declined"} by: ${declinedSigner?.email ?? "—"}`;
+    return `${declinedSigner?.role === "approver" ? "Rejeitado" : "Recusado"} por: ${declinedSigner?.email ?? "—"}`;
   }
 
   if (envelope.status === "voided") {
-    return `Voided on ${formatShortDate(envelope.voidedAt ?? envelope.updatedAt)}`;
+    return `Anulado em ${formatShortDate(envelope.voidedAt ?? envelope.updatedAt)}`;
   }
 
-  return `${describeSigningOrderCount(signers)} · ${pluralize(fields.length, "field")} placed`;
+  return `${describeSigningOrderCount(signers)} · ${pluralize(fields.length, "campo posicionado", "campos posicionados")}`;
 }
 
 const dashboardStatusLabels: Record<EnvelopeRecord["status"], string> = {
-  completed: "Completed",
-  declined: "Declined",
-  draft: "Draft",
-  sent: "Sent",
-  voided: "Voided",
+  completed: "Concluído",
+  declined: "Recusado",
+  draft: "Rascunho",
+  sent: "Enviado",
+  voided: "Anulado",
 };
 
 function buildDashboardStatusLabel(
@@ -1561,7 +1561,7 @@ function buildDashboardStatusLabel(
   signers: readonly PersistedSignerRecord[],
 ): string {
   if (isEnvelopeExpired(envelope, Math.floor(Date.now() / 1000))) {
-    return "Expired";
+    return "Prazo encerrado";
   }
 
   // With one signer "Sent" says it all. With several, say how many are done.
@@ -1571,9 +1571,11 @@ function buildDashboardStatusLabel(
     ).length;
 
     // An approval is a turn done, not a signature.
-    return `${String(signedCount)} of ${String(signers.length)} ${
-      signers.some((signer) => signer.role === "approver") ? "done" : "signed"
-    }`;
+    return `${
+      signers.some((signer) => signer.role === "approver")
+        ? "Concluídos"
+        : "Assinaturas"
+    }: ${String(signedCount)} de ${String(signers.length)}`;
   }
 
   return dashboardStatusLabels[envelope.status];
@@ -1612,7 +1614,7 @@ function describeChoiceProblem(
   return describeChoiceFieldProblem(
     problem,
     signers.find((signer) => signer.id === problem.signerId)?.name ??
-      "a signer",
+      "um signatário",
   );
 }
 
@@ -1646,9 +1648,9 @@ export async function findUnreadableDropdown(
     if (tooLong) {
       const signerName =
         signers.find((signer) => signer.id === field.signerId)?.name ??
-        "a signer";
+        "um signatário";
 
-      return `A dropdown for ${signerName} on page ${String(tooLong.page)} is too small to show its choices at a readable size. Make the box bigger or the choices shorter.`;
+      return `A lista suspensa de ${signerName} na página ${String(tooLong.page)} é pequena demais para mostrar as opções em um tamanho legível. Aumente a caixa ou encurte as opções.`;
     }
   }
 
@@ -1697,7 +1699,7 @@ function describeSigningOrderProblem(
   fieldsBySigner: ReadonlyMap<string, readonly FieldRecord[]>,
 ): string | null {
   if (!signers.some((signer) => signer.role !== "approver")) {
-    return "Add at least one signer. Approvers approve or reject, so someone else has to sign.";
+    return "Adicione pelo menos um signatário. Aprovadores apenas aprovam ou rejeitam, então outra pessoa precisa assinar.";
   }
 
   const approverWithFields = signers.find(
@@ -1707,7 +1709,7 @@ function describeSigningOrderProblem(
   );
 
   if (approverWithFields) {
-    return `${approverWithFields.name} is an approver, and approvers have no fields. Remove their fields, or make them a signer.`;
+    return `${approverWithFields.name} tem a função de aprovação, que não usa campos. Remova os campos dessa pessoa ou mude a função para signatário.`;
   }
 
   const missingSignatureSigner = getMissingSignatureSigner(
@@ -1716,7 +1718,7 @@ function describeSigningOrderProblem(
   );
 
   return missingSignatureSigner
-    ? `Every signer must have at least one Signature field before sending. ${missingSignatureSigner.name} is missing one.`
+    ? `Antes de enviar, cada signatário precisa ter pelo menos um campo de assinatura. Falta o campo de ${missingSignatureSigner.name}.`
     : null;
 }
 
@@ -1763,8 +1765,13 @@ function buildVoidNotificationEmail(input: {
 }
 
 const SIGNATURE_LEVEL_NAMES = {
-  advanced: "advanced electronic signature",
-  qualified: "qualified electronic signature",
+  advanced: "assinatura eletrônica avançada",
+  qualified: "assinatura eletrônica qualificada",
+} as const;
+
+const SIGNATURE_LEVEL_PLURAL_NAMES = {
+  advanced: "Assinaturas eletrônicas avançadas",
+  qualified: "Assinaturas eletrônicas qualificadas",
 } as const;
 
 function providerName(id: string | null | undefined): string | null {
@@ -1785,13 +1792,12 @@ function describeSignatureType(envelope: EnvelopeRecord): string | null {
     return null;
   }
 
-  const name = SIGNATURE_LEVEL_NAMES[level];
   const through = providerName(envelope.signatureProvider);
 
-  return `${name[0]!.toUpperCase()}${name.slice(1)}s${through ? ` through ${through}` : ""}`;
+  return `${SIGNATURE_LEVEL_PLURAL_NAMES[level]}${through ? ` por meio de ${through}` : ""}`;
 }
 
-/** "with a qualified electronic signature through eID Easy", or null. */
+/** "com assinatura eletrônica qualificada por meio de eID Easy", or null. */
 function describeProviderSignature(metadata: unknown): string | null {
   if (typeof metadata !== "object" || metadata === null) {
     return null;
@@ -1813,8 +1819,8 @@ function describeProviderSignature(metadata: unknown): string | null {
     return null;
   }
 
-  return `with ${level === "advanced" ? "an" : "a"} ${SIGNATURE_LEVEL_NAMES[level]}${
-    typeof provider === "string" ? ` through ${provider}` : ""
+  return `com ${SIGNATURE_LEVEL_NAMES[level]}${
+    typeof provider === "string" ? ` por meio de ${provider}` : ""
   }`;
 }
 
@@ -1832,13 +1838,14 @@ export function buildTimelineDescription(event: AuditEventRecord): string {
     event.metadata.reason.trim().length > 0
       ? event.metadata.reason.trim()
       : null;
-  const targetLabel = signerName ?? event.actorEmail ?? signerEmail ?? "signer";
+  const targetLabel =
+    signerName ?? event.actorEmail ?? signerEmail ?? "signatário";
 
   switch (event.event) {
     case "copied":
-      return "Copied from an earlier envelope";
+      return "Copiado de um envio anterior";
     case "created":
-      return "Envelope created";
+      return "Envio criado";
     case "sent": {
       // A first step of several signers names them all.
       const stepEntries: unknown[] = Array.isArray(event.metadata?.stepSigners)
@@ -1861,62 +1868,62 @@ export function buildTimelineDescription(event: AuditEventRecord): string {
       );
 
       return stepSigners.length > 1
-        ? `Sent to ${joinNames(stepSigners)} ${stepHasApprover ? "at the same time" : "to sign at the same time"}`
-        : `Sent to ${targetLabel}`;
+        ? `Enviado para ${joinNames(stepSigners)} ${stepHasApprover ? "ao mesmo tempo" : "para assinar ao mesmo tempo"}`
+        : `Enviado para ${targetLabel}`;
     }
     case "viewed":
-      return `Viewed by ${targetLabel}`;
+      return `Visualizado por ${targetLabel}`;
     case "signed":
       return typeof event.metadata?.part11 === "object" &&
         event.metadata.part11 !== null &&
         "meaning" in event.metadata.part11 &&
         typeof event.metadata.part11.meaning === "string"
-        ? `Signed by ${targetLabel} (${signatureMeaningLabel(parseSignatureMeaning(event.metadata.part11.meaning)) ?? event.metadata.part11.meaning}, password given again)`
+        ? `Assinado por ${targetLabel} (${signatureMeaningLabel(parseSignatureMeaning(event.metadata.part11.meaning)) ?? event.metadata.part11.meaning}, senha informada novamente)`
         : describeProviderSignature(event.metadata)
-          ? `Signed by ${targetLabel} ${describeProviderSignature(event.metadata)!}`
-          : `Signed by ${targetLabel}`;
+          ? `Assinado por ${targetLabel} ${describeProviderSignature(event.metadata)!}`
+          : `Assinado por ${targetLabel}`;
     case "declined":
       return declineReason
-        ? `Declined by ${targetLabel} — ${declineReason}`
-        : `Declined by ${targetLabel}`;
+        ? `Recusado por ${targetLabel} — ${declineReason}`
+        : `Recusado por ${targetLabel}`;
     case "approved":
-      return `Approved by ${targetLabel}`;
+      return `Aprovado por ${targetLabel}`;
     case "rejected":
       return declineReason
-        ? `Rejected by ${targetLabel} — ${declineReason}`
-        : `Rejected by ${targetLabel}`;
+        ? `Rejeitado por ${targetLabel} — ${declineReason}`
+        : `Rejeitado por ${targetLabel}`;
     case "reminded_manual":
-      return `Manual reminder sent to ${targetLabel}`;
+      return `Lembrete manual enviado para ${targetLabel}`;
     case "reminded_auto":
-      return `Automatic reminder sent to ${targetLabel}`;
+      return `Lembrete automático enviado para ${targetLabel}`;
     case "consented":
-      return `${targetLabel} agreed to use electronic records and signatures`;
+      return `${targetLabel} concordou em usar registros e assinaturas eletrônicos`;
     case "verified":
-      return `${targetLabel} confirmed their identity`;
+      return `${targetLabel} confirmou a identidade`;
     case "verification_failed":
       // A Part 11 envelope is opened with the signer's account email and
       // password, not a code; the CSV keeps the method either way.
       return event.metadata?.method === "account"
-        ? `Wrong account email or password entered for ${targetLabel}`
-        : `Wrong identity code entered for ${targetLabel}`;
+        ? `E-mail ou senha da conta incorretos informados para ${targetLabel}`
+        : `Código de identidade incorreto informado para ${targetLabel}`;
     case "email_sent":
       return typeof event.metadata?.recipient === "string"
-        ? `Email accepted for delivery to ${event.metadata.recipient}`
-        : "Email accepted for delivery";
+        ? `E-mail aceito para entrega a ${event.metadata.recipient}`
+        : "E-mail aceito para entrega";
     case "completed":
-      return "Final signed PDF and certificate generated";
+      return "PDF final assinado e certificado gerados";
     case "voided":
       return declineReason
-        ? `Envelope voided by sender — ${declineReason}`
-        : "Envelope voided by sender";
+        ? `Envio anulado pelo remetente — ${declineReason}`
+        : "Envio anulado pelo remetente";
     case "reauthentication_failed":
-      return `Wrong password given while signing for ${targetLabel}`;
+      return `Senha incorreta informada na assinatura de ${targetLabel}`;
     case "deadline_changed":
       return typeof event.metadata?.expiresAt === "number"
-        ? `Deadline set to ${formatDeadline(event.metadata.expiresAt)}`
-        : "Deadline changed";
+        ? `Prazo definido para ${formatDeadline(event.metadata.expiresAt)}`
+        : "Prazo alterado";
     case "expired":
-      return "Deadline passed before everyone signed";
+      return "O prazo terminou antes de todos assinarem";
     case "signer_corrected":
       return describeSignerCorrectedEvent(event.metadata);
     default:
@@ -1932,31 +1939,31 @@ function buildDetailSignerStatusLabel(
   const approver = signer.role === "approver";
 
   if (signer.status === "signed" && signer.signedAt) {
-    return `${approver ? "Approved" : "Signed"} ${formatShortDate(signer.signedAt)}`;
+    return `${approver ? "Aprovado" : "Assinado"} em ${formatShortDate(signer.signedAt)}`;
   }
 
   if (signer.status === "declined" && signer.declinedAt) {
-    return `${approver ? "Rejected" : "Declined"} ${formatShortDate(signer.declinedAt)}`;
+    return `${approver ? "Rejeitado" : "Recusado"} em ${formatShortDate(signer.declinedAt)}`;
   }
 
   if (signer.status === "notified") {
     const sentAt = signer.lastNotifiedAt ?? signer.turnStartedAt;
     if (envelope.status === "voided") {
       return sentAt
-        ? `Notified ${formatShortDate(sentAt)}`
-        : "Notified before void";
+        ? `Notificado em ${formatShortDate(sentAt)}`
+        : "Notificado antes da anulação";
     }
 
-    return sentAt ? `Sent ${formatShortDate(sentAt)}` : undefined;
+    return sentAt ? `Enviado em ${formatShortDate(sentAt)}` : undefined;
   }
 
   if (envelope.status === "draft") {
     return previousSignerName
-      ? `Ready to notify after ${previousSignerName}`
-      : "Ready to notify after send";
+      ? `Será notificado depois de ${previousSignerName}`
+      : "Será notificado após o envio";
   }
 
-  return "No notification sent";
+  return "Nenhuma notificação enviada";
 }
 
 export function buildDetailSignerMetaLabel(
@@ -1968,60 +1975,60 @@ export function buildDetailSignerMetaLabel(
 
   if (envelope.status === "voided" && signer.status === "notified") {
     return approver
-      ? "Last notified approver before void"
-      : "Last notified signer before void";
+      ? "Último aprovador notificado antes da anulação"
+      : "Último signatário notificado antes da anulação";
   }
 
   // A decline ends everyone's turn, including others in the same step, so
   // their card says where they stood, as the certificate does (issue #242).
   if (envelope.status === "declined" && signer.status === "notified") {
     return approver
-      ? "Awaiting approval when envelope was declined"
-      : "Awaiting signature when envelope was declined";
+      ? "Aguardava aprovação quando o envio foi recusado"
+      : "Aguardava assinatura quando o envio foi recusado";
   }
 
   if (signer.status === "declined" && signer.declineReason) {
-    return `${approver ? "Rejection" : "Decline"} reason: ${signer.declineReason}`;
+    return `Motivo da ${approver ? "rejeição" : "recusa"}: ${signer.declineReason}`;
   }
 
   // An approver has no fields to count.
   if (approver) {
     if (envelope.status === "declined" && signer.status === "pending") {
-      return "Skipped after decline";
+      return "Ignorado após a recusa";
     }
 
     if (envelope.status === "voided" && signer.status === "pending") {
-      return "Not reached before void";
+      return "Não chegou a vez antes da anulação";
     }
 
     if (signer.status === "signed") {
-      return "Approved";
+      return "Aprovado";
     }
 
     if (signer.status === "declined") {
-      return "Rejected";
+      return "Rejeitado";
     }
 
-    return signer.status === "notified" ? "Current approver" : "Approver";
+    return signer.status === "notified" ? "Aprovador atual" : "Aprovador";
   }
 
   if (envelope.status === "declined" && signer.status === "pending") {
-    return "Skipped after decline";
+    return "Ignorado após a recusa";
   }
 
   if (envelope.status === "voided" && signer.status === "pending") {
-    return "Not reached before void";
+    return "Não chegou a vez antes da anulação";
   }
 
   if (signer.status === "signed") {
-    return `${pluralize(assignedFieldCount, "field")} completed`;
+    return `${pluralize(assignedFieldCount, "campo preenchido", "campos preenchidos")}`;
   }
 
   if (signer.status === "notified") {
-    return "Current signer";
+    return "Signatário atual";
   }
 
-  return `${pluralize(assignedFieldCount, "field")} assigned`;
+  return `${pluralize(assignedFieldCount, "campo atribuído", "campos atribuídos")}`;
 }
 
 /** One page of a dashboard list, newest first. */
@@ -2200,7 +2207,7 @@ async function listEnvelopes(
                   ownerEmail: sender.email,
                   ownerName: sender.name,
                 })
-              : "Unknown sender",
+              : "Remetente desconhecido",
           }
         : {}),
       contextLine: buildDashboardContextLine(envelope, signers, fields),
@@ -2438,7 +2445,7 @@ export async function getDraftEnvelopeDocumentForUser(
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
   if (!envelope) {
-    throw new EnvelopeDocumentAccessError("Envelope not found.", 404);
+    throw new EnvelopeDocumentAccessError("Envio não encontrado.", 404);
   }
 
   try {
@@ -2456,7 +2463,10 @@ export async function getDraftEnvelopeDocumentForUser(
       (error instanceof Error &&
         (error.name === "NoSuchKey" || error.name === "NotFound"))
     ) {
-      throw new EnvelopeDocumentAccessError("Source PDF is unavailable.", 404);
+      throw new EnvelopeDocumentAccessError(
+        "O PDF original não está disponível.",
+        404,
+      );
     }
 
     throw error;
@@ -2490,7 +2500,7 @@ export async function saveEnvelopeThumbnailForUser(
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
   if (!envelope) {
-    throw new EnvelopeDocumentAccessError("Envelope not found.", 404);
+    throw new EnvelopeDocumentAccessError("Envio não encontrado.", 404);
   }
 
   const key = buildEnvelopeThumbnailKey({
@@ -2521,7 +2531,7 @@ export async function saveEnvelopeThumbnailForUser(
   if (!envelopeAfterWrite) {
     await storageService.deleteObject(key);
 
-    throw new EnvelopeDocumentAccessError("Envelope not found.", 404);
+    throw new EnvelopeDocumentAccessError("Envio não encontrado.", 404);
   }
 }
 
@@ -2552,7 +2562,7 @@ export async function getEnvelopeThumbnailForUser(
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
   if (!envelope) {
-    throw new EnvelopeDocumentAccessError("Envelope not found.", 404);
+    throw new EnvelopeDocumentAccessError("Envio não encontrado.", 404);
   }
 
   const etag = buildThumbnailEtag(envelope.id);
@@ -2574,7 +2584,7 @@ export async function getEnvelopeThumbnailForUser(
   } catch (error) {
     if (error instanceof StorageObjectNotFoundError) {
       throw new EnvelopeDocumentAccessError(
-        "This document has no thumbnail yet.",
+        "Este documento ainda não tem miniatura.",
         404,
       );
     }
@@ -2764,7 +2774,7 @@ export function draftRecipientsMatch(
  */
 /** What a sender is told when their field save was made on an older page. */
 export const FIELDS_CHANGED_MESSAGE =
-  "These fields were changed somewhere else, so this change was not saved. Reload the page to see the latest fields.";
+  "Os campos foram alterados em outro lugar, por isso esta alteração não foi salva. Recarregue a página para ver os campos atuais.";
 
 async function readFieldsRevision(
   envelopeId: string,
@@ -2794,7 +2804,7 @@ async function lockDraftEnvelope(
 
   if (locked.rowCount !== 1) {
     throw new EnvelopeMutationError(
-      "Only draft envelopes can be updated.",
+      "Somente rascunhos podem ser alterados.",
       409,
     );
   }
@@ -2809,11 +2819,14 @@ export async function sendDraftEnvelope(
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
   if (!envelope) {
-    throw new EnvelopeMutationError("Envelope not found.", 404);
+    throw new EnvelopeMutationError("Envio não encontrado.", 404);
   }
 
   if (envelope.status !== "draft") {
-    throw new EnvelopeMutationError("Only draft envelopes can be sent.", 409);
+    throw new EnvelopeMutationError(
+      "Somente rascunhos podem ser enviados.",
+      409,
+    );
   }
 
   const checkedParties = await readDraftParties(envelopeId, database);
@@ -2830,7 +2843,7 @@ export async function sendDraftEnvelope(
 
   if (signers.length === 0 || fields.length === 0) {
     throw new EnvelopeMutationError(
-      "Add signers and place fields before sending this envelope.",
+      "Adicione signatários e posicione os campos antes de enviar.",
       400,
     );
   }
@@ -2839,7 +2852,7 @@ export async function sendDraftEnvelope(
 
   if (fields.some((field) => !signerIds.has(field.signerId))) {
     throw new EnvelopeMutationError(
-      "Each field must be assigned to an existing signer on this envelope.",
+      "Cada campo deve ser atribuído a um signatário deste envio.",
       400,
     );
   }
@@ -2890,7 +2903,7 @@ export async function sendDraftEnvelope(
 
   if (hasApprovers && signatureLevel !== "simple") {
     throw new EnvelopeMutationError(
-      "Approvers work with SignuDoc signatures only. Send with simple signatures, or make the approvers signers.",
+      "Aprovadores funcionam apenas com assinaturas do SignuDoc. Envie com assinaturas simples ou mude os aprovadores para signatários.",
       400,
     );
   }
@@ -2911,7 +2924,7 @@ export async function sendDraftEnvelope(
 
     if (signatureLevel !== "simple") {
       throw new EnvelopeMutationError(
-        "Advanced and qualified signatures are added one after another. Give each signer their own step, or send with simple signatures.",
+        "Assinaturas avançadas e qualificadas são aplicadas uma de cada vez. Dê a cada signatário uma etapa própria ou envie com assinaturas simples.",
         400,
       );
     }
@@ -2923,14 +2936,14 @@ export async function sendDraftEnvelope(
   if (signatureLevel !== "simple") {
     if (!signingProvider) {
       throw new EnvelopeMutationError(
-        "This install has no signing provider for advanced or qualified signatures.",
+        "Esta instalação não tem um provedor para assinaturas avançadas ou qualificadas.",
         400,
       );
     }
 
     if (part11) {
       throw new EnvelopeMutationError(
-        "Part 11 mode signs with the signers' accounts. Send with simple signatures.",
+        "O modo Part 11 assina com as contas dos signatários. Envie com assinaturas simples.",
         400,
       );
     }
@@ -2941,28 +2954,28 @@ export async function sendDraftEnvelope(
   if (delivery === "embedded") {
     if (part11) {
       throw new EnvelopeMutationError(
-        "Part 11 envelopes are signed with the signers' own accounts on this install, so they cannot be embedded in another app.",
+        "Nesta instalação, envios Part 11 são assinados com as contas dos próprios signatários, por isso não podem ser incorporados em outro aplicativo.",
         400,
       );
     }
 
     if (signatureLevel !== "simple") {
       throw new EnvelopeMutationError(
-        "Advanced and qualified signatures send the signer to the signing provider, so they cannot be embedded in another app.",
+        "Assinaturas avançadas e qualificadas levam o signatário ao provedor de assinatura, por isso não podem ser incorporadas em outro aplicativo.",
         400,
       );
     }
 
     if (input.reminderIntervalDays != null) {
       throw new EnvelopeMutationError(
-        "Embedded envelopes do not send automatic reminders, so leave out reminderIntervalDays or set it to null.",
+        "Envios incorporados não enviam lembretes automáticos; omita reminderIntervalDays ou defina como null.",
         400,
       );
     }
 
     if (!(await hasEmbedOrigins(database))) {
       throw new EnvelopeMutationError(
-        "Embedded signing is off: no site is allowed to show signing pages. An administrator can add one under Settings, Organization, Embedded signing.",
+        "A assinatura incorporada está desativada: nenhum site tem permissão para exibir páginas de assinatura. Um administrador pode adicionar um em Configurações, Organização, Assinatura incorporada.",
         400,
       );
     }
@@ -2975,7 +2988,7 @@ export async function sendDraftEnvelope(
       )
     ) {
       throw new EnvelopeMutationError(
-        "Embedded signers are identified by your app, so leave out access codes and emailed codes.",
+        "Signatários incorporados são identificados pelo seu aplicativo; não use códigos de acesso nem códigos por e-mail.",
         400,
       );
     }
@@ -3006,7 +3019,7 @@ export async function sendDraftEnvelope(
 
       if (problem || !account) {
         throw new EnvelopeMutationError(
-          problem ?? "A signer cannot sign in Part 11 mode.",
+          problem ?? "Um signatário não pode assinar no modo Part 11.",
           400,
         );
       }
@@ -3032,7 +3045,7 @@ export async function sendDraftEnvelope(
 
   if (!firstSigner) {
     throw new EnvelopeMutationError(
-      "Add signers before sending this envelope.",
+      "Adicione signatários antes de enviar.",
       400,
     );
   }
@@ -3043,7 +3056,7 @@ export async function sendDraftEnvelope(
 
   if (!sourcePdfHead.exists) {
     throw new EnvelopeMutationError(
-      "The source document for this envelope could not be found.",
+      "O documento original deste envio não foi encontrado.",
       500,
     );
   }
@@ -3084,10 +3097,7 @@ export async function sendDraftEnvelope(
       );
 
       if (updatedEnvelope.rowCount !== 1) {
-        throw new EnvelopeMutationError(
-          "This envelope has already been sent.",
-          409,
-        );
+        throw new EnvelopeMutationError("Este envio já foi enviado.", 409);
       }
 
       // The signers and fields were read and checked before this
@@ -3101,7 +3111,7 @@ export async function sendDraftEnvelope(
         JSON.stringify(checkedParties)
       ) {
         throw new EnvelopeMutationError(
-          "This envelope was changed while it was being sent. Check it and send it again.",
+          "Este envio foi alterado enquanto era enviado. Confira e envie novamente.",
           409,
         );
       }
@@ -3118,7 +3128,7 @@ export async function sendDraftEnvelope(
           )
         ) {
           throw new EnvelopeMutationError(
-            "Embedded signers are identified by your app, so leave out access codes and emailed codes.",
+            "Signatários incorporados são identificados pelo seu aplicativo; não use códigos de acesso nem códigos por e-mail.",
             400,
           );
         }
@@ -3185,7 +3195,7 @@ export async function sendDraftEnvelope(
 
           if (bound.rowCount !== 1) {
             throw new EnvelopeMutationError(
-              "This envelope was changed while it was being sent. Check it and send it again.",
+              "Este envio foi alterado enquanto era enviado. Confira e envie novamente.",
               409,
             );
           }
@@ -3220,7 +3230,7 @@ export async function sendDraftEnvelope(
 
         if (updatedSigner.rowCount !== 1) {
           throw new EnvelopeMutationError(
-            "Unable to activate the first signer for this envelope.",
+            "Não foi possível ativar o primeiro signatário deste envio.",
             500,
           );
         }
@@ -3488,7 +3498,7 @@ function describeNotifiedSigners(names: readonly string[]): string {
     return all.slice(0, 160);
   }
 
-  return `${names[0]!.slice(0, 120)} and ${String(names.length - 1)} others`;
+  return `${names[0]!.slice(0, 120)} e mais ${String(names.length - 1)}`;
 }
 
 type ChangeEnvelopeDeadlineInput = {
@@ -3533,12 +3543,12 @@ export async function changeEnvelopeDeadline(
     );
 
     if (!current) {
-      throw new EnvelopeMutationError("Envelope not found.", 404);
+      throw new EnvelopeMutationError("Envio não encontrado.", 404);
     }
 
     if (current.status !== "sent") {
       throw new EnvelopeMutationError(
-        "Only an envelope that is out for signature has a deadline to change.",
+        "Só é possível mudar o prazo de um envio que está aguardando assinaturas.",
         409,
       );
     }
@@ -3591,10 +3601,10 @@ export async function changeEnvelopeDeadline(
 }
 
 const SENT_ENVELOPE_SIGNER_CORRECTION_MESSAGE =
-  "Only an envelope that is out for signature can have a signer corrected.";
+  "Só é possível corrigir um signatário em um envio que está aguardando assinaturas.";
 
 const EMBEDDED_SIGNER_CORRECTION_MESSAGE =
-  "This envelope is signed in another app, which says who signs. Void it and send a new one to change a signer.";
+  "Este envio é assinado em outro aplicativo, que define quem assina. Para trocar um signatário, anule e faça um novo envio.";
 
 /**
  * Fixes the name and/or email of a signer who has not signed or declined on
@@ -3662,7 +3672,7 @@ export async function correctSentEnvelopeSigner(
     );
 
     if (!envelope) {
-      throw new EnvelopeMutationError("Envelope not found.", 404);
+      throw new EnvelopeMutationError("Envio não encontrado.", 404);
     }
 
     if (envelope.status !== "sent") {
@@ -3680,7 +3690,7 @@ export async function correctSentEnvelopeSigner(
 
     if (envelope.part11) {
       throw new EnvelopeMutationError(
-        "This envelope was sent in Part 11 mode. The signer's identity is bound to their account and cannot be corrected.",
+        "Este envio foi feito no modo Part 11. A identidade do signatário está vinculada à conta e não pode ser corrigida.",
         409,
       );
     }
@@ -3726,19 +3736,19 @@ export async function correctSentEnvelopeSigner(
     );
 
     if (!signer || (signer.role !== "signer" && signer.role !== "approver")) {
-      throw new EnvelopeMutationError("Envelope not found.", 404);
+      throw new EnvelopeMutationError("Envio não encontrado.", 404);
     }
 
     if (signer.status === "signed") {
       throw new EnvelopeMutationError(
-        "This person has already signed and cannot be corrected.",
+        "Esta pessoa já assinou e não pode ser corrigida.",
         409,
       );
     }
 
     if (signer.status === "declined") {
       throw new EnvelopeMutationError(
-        "This person has already declined and cannot be corrected.",
+        "Esta pessoa já recusou e não pode ser corrigida.",
         409,
       );
     }
@@ -3840,7 +3850,7 @@ export async function correctSentEnvelopeSigner(
 
     if (updatedSigner.rowCount !== 1) {
       throw new EnvelopeMutationError(
-        "This person has already signed or declined and cannot be corrected.",
+        "Esta pessoa já assinou ou recusou e não pode ser corrigida.",
         409,
       );
     }
@@ -3976,18 +3986,18 @@ export async function changeEnvelopeReminders(
     const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
     if (!envelope) {
-      throw new EnvelopeMutationError("Envelope not found.", 404);
+      throw new EnvelopeMutationError("Envio não encontrado.", 404);
     }
 
     if (envelope.status === "sent" && envelope.delivery === "embedded") {
       throw new EnvelopeMutationError(
-        "This envelope is signed in another app, so SignuDoc does not send automatic reminders for it.",
+        "Este envio é assinado em outro aplicativo, por isso o SignuDoc não envia lembretes automáticos para ele.",
         409,
       );
     }
 
     throw new EnvelopeMutationError(
-      "Reminders can only be changed while an envelope is out for signature.",
+      "Os lembretes só podem ser alterados enquanto o envio está aguardando assinaturas.",
       409,
     );
   }
@@ -4001,7 +4011,7 @@ export async function changeEnvelopeReminders(
 /** A signer signed between the void's first read and its lock. */
 class VoidRouteChangedError extends Error {
   constructor() {
-    super("A signer signed while the envelope was being voided.");
+    super("Um signatário assinou enquanto o envio era anulado.");
     this.name = "VoidRouteChangedError";
   }
 }
@@ -4022,7 +4032,7 @@ export async function voidSentEnvelope(
 
       if (attempt >= 5) {
         throw new EnvelopeMutationError(
-          "Signers were signing while you voided this envelope. Try again.",
+          "Havia signatários assinando enquanto você anulava este envio. Tente novamente.",
           409,
         );
       }
@@ -4043,18 +4053,21 @@ async function voidSentEnvelopeOnce(
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
   if (!envelope) {
-    throw new EnvelopeMutationError("Envelope not found.", 404);
+    throw new EnvelopeMutationError("Envio não encontrado.", 404);
   }
 
   if (envelope.status !== "sent") {
-    throw new EnvelopeMutationError("Only sent envelopes can be voided.", 409);
+    throw new EnvelopeMutationError(
+      "Somente envios já enviados podem ser anulados.",
+      409,
+    );
   }
 
   const reason = input.reason?.trim().slice(0, 1000) || null;
 
   if (envelope.part11 && !reason) {
     throw new EnvelopeMutationError(
-      "Give a reason for voiding. Part 11 records keep it in the audit trail.",
+      "Informe o motivo da anulação. Registros Part 11 o guardam na trilha de auditoria.",
       400,
     );
   }
@@ -4080,7 +4093,7 @@ async function voidSentEnvelopeOnce(
 
   if (!sourcePdfHead.exists) {
     throw new EnvelopeMutationError(
-      "The source document for this envelope could not be found.",
+      "O documento original deste envio não foi encontrado.",
       500,
     );
   }
@@ -4161,12 +4174,12 @@ async function voidSentEnvelopeOnce(
     );
 
     if (!locked) {
-      throw new EnvelopeMutationError("Envelope not found.", 404);
+      throw new EnvelopeMutationError("Envio não encontrado.", 404);
     }
 
     if (locked.status !== "sent") {
       throw new EnvelopeMutationError(
-        "Only sent envelopes can be voided.",
+        "Somente envios já enviados podem ser anulados.",
         409,
       );
     }
@@ -4262,7 +4275,7 @@ async function voidSentEnvelopeOnce(
 
     if (updatedEnvelope.rowCount !== 1) {
       throw new EnvelopeMutationError(
-        "This envelope can no longer be voided.",
+        "Este envio não pode mais ser anulado.",
         409,
       );
     }
@@ -4321,7 +4334,7 @@ async function voidSentEnvelopeOnce(
         try {
           if (!branding) {
             throw new Error(
-              "Could not load settings for the notification email.",
+              "Não foi possível carregar as configurações do e-mail de notificação.",
             );
           }
 
@@ -4374,12 +4387,12 @@ export async function replaceDraftEnvelopeFields(
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
   if (!envelope) {
-    throw new EnvelopeMutationError("Envelope not found.", 404);
+    throw new EnvelopeMutationError("Envio não encontrado.", 404);
   }
 
   if (envelope.status !== "draft") {
     throw new EnvelopeMutationError(
-      "Only draft envelopes can be updated.",
+      "Somente rascunhos podem ser alterados.",
       409,
     );
   }
@@ -4393,7 +4406,7 @@ export async function replaceDraftEnvelopeFields(
 
     if (!pageNumbers.has(parsedField.page)) {
       throw new EnvelopeMutationError(
-        "Each field must be placed on an existing page in this document.",
+        "Cada campo deve estar em uma página existente deste documento.",
         400,
       );
     }
@@ -4401,7 +4414,7 @@ export async function replaceDraftEnvelopeFields(
     const fieldId = parsedField.id ?? randomUUID();
 
     if (usedFieldIds.has(fieldId)) {
-      throw new EnvelopeMutationError("Each field must be unique.", 400);
+      throw new EnvelopeMutationError("Cada campo deve ser único.", 400);
     }
 
     usedFieldIds.add(fieldId);
@@ -4442,14 +4455,14 @@ export async function replaceDraftEnvelopeFields(
     for (const field of preparedFields) {
       if (!signerIds.has(field.signerId)) {
         throw new EnvelopeMutationError(
-          "Each field must be assigned to an existing signer on this envelope.",
+          "Cada campo deve ser atribuído a um signatário deste envio.",
           400,
         );
       }
 
       if (approverIds.has(field.signerId)) {
         throw new EnvelopeMutationError(
-          "Approvers approve or reject the document and have no fields. Give the field to a signer.",
+          "Aprovadores aprovam ou rejeitam o documento e não têm campos. Atribua o campo a um signatário.",
           400,
         );
       }
@@ -4556,12 +4569,12 @@ export async function replaceDraftEnvelopeSigners(
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
   if (!envelope) {
-    throw new EnvelopeMutationError("Envelope not found.", 404);
+    throw new EnvelopeMutationError("Envio não encontrado.", 404);
   }
 
   if (envelope.status !== "draft") {
     throw new EnvelopeMutationError(
-      "Only draft envelopes can be updated.",
+      "Somente rascunhos podem ser alterados.",
       409,
     );
   }
@@ -4587,7 +4600,7 @@ export async function replaceDraftEnvelopeSigners(
     // Two rows of one request claiming to be the same saved recipient.
     if (usedCopyRecipientIds.has(persistedId)) {
       throw new EnvelopeMutationError(
-        "Each copy recipient must be unique.",
+        "Cada destinatário em cópia deve ser único.",
         400,
       );
     }
@@ -4646,7 +4659,7 @@ export async function replaceDraftEnvelopeSigners(
       signer.id && existingSignerIds.has(signer.id) ? signer.id : randomUUID();
 
     if (usedSignerIds.has(persistedSignerId)) {
-      throw new EnvelopeMutationError("Each signer must be unique.", 400);
+      throw new EnvelopeMutationError("Cada signatário deve ser único.", 400);
     }
 
     usedSignerIds.add(persistedSignerId);
@@ -4695,7 +4708,7 @@ export async function replaceDraftEnvelopeSigners(
         existingSignerIds.has(signer.id)
       ) {
         throw new EnvelopeMutationError(
-          "These signers were changed somewhere else, so this change was not saved. Reload the page to see the latest signers.",
+          "Os signatários foram alterados em outro lugar, por isso esta alteração não foi salva. Recarregue a página para ver a lista atual.",
           409,
         );
       }
@@ -4905,12 +4918,12 @@ export async function deleteDraftEnvelope(
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
   if (!envelope) {
-    throw new EnvelopeMutationError("Envelope not found.", 404);
+    throw new EnvelopeMutationError("Envio não encontrado.", 404);
   }
 
   if (envelope.status !== "draft") {
     throw new EnvelopeMutationError(
-      "Only draft envelopes can be deleted.",
+      "Somente rascunhos podem ser excluídos.",
       409,
     );
   }
@@ -4925,7 +4938,7 @@ export async function deleteDraftEnvelope(
 
   if (deleteResult.rowCount !== 1) {
     throw new EnvelopeMutationError(
-      "This draft envelope can no longer be deleted.",
+      "Este rascunho não pode mais ser excluído.",
       409,
     );
   }

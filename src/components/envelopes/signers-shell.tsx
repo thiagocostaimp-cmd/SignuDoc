@@ -30,8 +30,8 @@ import {
 } from "@/lib/types/domain";
 import { getSignerPalette } from "./signer-palette";
 
-const envelopeSteps = ["Upload", "Signers", "Place fields", "Review"];
-const genericSubmitError = "Something went wrong. Please try again.";
+const envelopeSteps = ["Arquivo", "Signatários", "Campos", "Revisão"];
+const genericSubmitError = "Algo deu errado. Tente novamente.";
 
 type SignersShellProps = {
   envelopeId: string;
@@ -150,13 +150,13 @@ const SIGNER_CHECK_CHOICES: readonly {
   label: string;
   value: SignerCheckChoice;
 }[] = [
-  { label: "No extra check", value: "none" },
+  { label: "Sem verificação extra", value: "none" },
   {
-    label: "Email them a one-time code when they open the link",
+    label: "Enviar por e-mail um código de uso único na abertura do link",
     value: "email_code",
   },
   {
-    label: "Ask for an access code you give them yourself",
+    label: "Pedir um código de acesso que você informa por conta própria",
     value: "access_code",
   },
 ];
@@ -277,12 +277,12 @@ function buildSignerErrors(signers: readonly ShellSigner[]) {
     const keepsSavedCode = signer.hasAccessCode && !signer.removeAccessCode;
 
     if (signer.wantsAccessCode && accessCode.length === 0 && !keepsSavedCode) {
-      signerErrors.accessCode = "Type the code you will give them";
+      signerErrors.accessCode = "Digite o código que você vai informar";
     } else if (
       accessCode.length > 0 &&
       (accessCode.length < 4 || accessCode.length > 64)
     ) {
-      signerErrors.accessCode = "Use 4 to 64 characters";
+      signerErrors.accessCode = "Use de 4 a 64 caracteres";
     }
 
     errorsBySignerId[signer.localId] = signerErrors;
@@ -391,7 +391,7 @@ function SignerCard({
 }: {
   accessCodeError?: string;
   part11Mode?: boolean;
-  /** Who signs in the step before this signer's, as "Signer 2". */
+  /** Who signs in the step before this signer's, as "o signatário 2". */
   previousStepLabel: string | null;
   /** Some signers share a step, so every card says which step it is in. */
   showStep: boolean;
@@ -433,19 +433,19 @@ function SignerCard({
   const palette = getSignerPalette(index);
   const order = index + 1;
   const together = index > 0 && signer.withPrevious && !part11Mode;
-  const previous = previousStepLabel ?? `Signer ${String(order - 1)}`;
-  const finishes = previous.includes(" and ") ? "finish" : "finishes";
+  const previous = previousStepLabel ?? `o signatário ${String(order - 1)}`;
+  const finishes = previous.includes(" e ") ? "concluírem" : "concluir";
   let routeLabel: string;
 
   if (step === 1) {
     routeLabel =
       stepSize > 1
-        ? "Receives the invitation immediately after send, and signs at the same time as the others in step 1."
-        : "Receives the invitation immediately after send.";
+        ? "Recebe o convite logo após o envio e assina ao mesmo tempo que os demais da etapa 1."
+        : "Recebe o convite logo após o envio.";
   } else if (together) {
-    routeLabel = `Signs at the same time as Signer ${String(order - 1)}, once ${previous} ${finishes}.`;
+    routeLabel = `Assina ao mesmo tempo que o signatário ${String(order - 1)}, depois que ${previous} ${finishes}.`;
   } else {
-    routeLabel = `Receives the document after ${previous} ${finishes}.`;
+    routeLabel = `Recebe o documento depois que ${previous} ${finishes}.`;
   }
 
   return (
@@ -465,9 +465,9 @@ function SignerCard({
                 className="size-2 rounded-full"
                 style={{ backgroundColor: palette.color }}
               />
-              Signer {order}
-              {signer.role === "approver" && !part11Mode ? " · Approver" : ""}
-              {showStep ? ` · Step ${String(step)}` : ""}
+              Signatário {order}
+              {signer.role === "approver" && !part11Mode ? " · Aprovador" : ""}
+              {showStep ? ` · Etapa ${String(step)}` : ""}
             </span>
             <p className="text-[0.8125rem] leading-5 text-(--secondary)">
               {routeLabel}
@@ -475,7 +475,7 @@ function SignerCard({
             {!part11Mode ? (
               <label className="flex items-center gap-2 text-[0.8125rem] font-semibold text-(--secondary)">
                 <select
-                  aria-label={`Signer ${order} role`}
+                  aria-label={`Função do signatário ${order}`}
                   className="field-input min-h-9 py-1"
                   disabled={disabled}
                   onChange={(event: ChangeEvent<HTMLSelectElement>) =>
@@ -485,9 +485,9 @@ function SignerCard({
                   }
                   value={signer.role}
                 >
-                  <option value="signer">Signs the document</option>
+                  <option value="signer">Assina o documento</option>
                   <option value="approver">
-                    Approves or rejects it (no fields)
+                    Aprova ou rejeita (sem campos)
                   </option>
                 </select>
               </label>
@@ -503,40 +503,40 @@ function SignerCard({
                   }
                   type="checkbox"
                 />
-                Sign at the same time as Signer {order - 1}
+                Assinar ao mesmo tempo que o signatário {order - 1}
               </label>
             ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
-              aria-label={`Move signer ${order} earlier`}
+              aria-label={`Mover signatário ${order} para antes`}
               className="btn-quiet"
               disabled={disabled || !canMoveEarlier}
               onClick={() => onMove("earlier")}
               type="button"
             >
               <ChevronLeftIcon aria-hidden="true" className="-ml-1 size-4" />
-              Earlier
+              Antes
             </button>
             <button
-              aria-label={`Move signer ${order} later`}
+              aria-label={`Mover signatário ${order} para depois`}
               className="btn-quiet"
               disabled={disabled || !canMoveLater}
               onClick={() => onMove("later")}
               type="button"
             >
-              Later
+              Depois
               <ChevronRightIcon aria-hidden="true" className="-mr-1 size-4" />
             </button>
             <button
-              aria-label={`Remove signer ${order}`}
+              aria-label={`Remover signatário ${order}`}
               className="btn-quiet btn-quiet-danger"
               disabled={disabled || !canRemove}
               onClick={onRemove}
               type="button"
             >
-              Remove
+              Remover
             </button>
           </div>
         </div>
@@ -544,18 +544,18 @@ function SignerCard({
         <div className="grid gap-x-4 gap-y-1 md:grid-cols-2">
           <label className="grid auto-rows-min gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Name
+              Nome
             </span>
             <input
               aria-invalid={nameError ? true : undefined}
-              aria-label={`Signer ${order} name`}
+              aria-label={`Nome do signatário ${order}`}
               className="field-input"
               disabled={disabled}
               onChange={(event: ChangeEvent<HTMLInputElement>) =>
                 onChange("name", event.target.value)
               }
               onBlur={() => onBlur("name")}
-              placeholder="Jane Smith"
+              placeholder="Maria Silva"
               type="text"
               value={signer.name}
             />
@@ -572,18 +572,18 @@ function SignerCard({
 
           <label className="grid auto-rows-min gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Email
+              E-mail
             </span>
             <input
               aria-invalid={emailError ? true : undefined}
-              aria-label={`Signer ${order} email`}
+              aria-label={`E-mail do signatário ${order}`}
               className="field-input"
               disabled={disabled}
               onChange={(event: ChangeEvent<HTMLInputElement>) =>
                 onChange("email", event.target.value)
               }
               onBlur={() => onBlur("email")}
-              placeholder="jane@company.com"
+              placeholder="maria@empresa.com"
               type="email"
               value={signer.email}
             />
@@ -602,17 +602,17 @@ function SignerCard({
         {part11Mode ? (
           <label className="grid gap-2 rounded-2xl bg-white p-4 text-sm text-(--fg) sm:p-5">
             <span className="font-bold text-(--fg)">
-              What this signature means
+              O que esta assinatura significa
             </span>
             <span className="text-[0.8125rem] leading-5 text-(--secondary)">
-              Part 11 mode is on. The meaning is printed beside the signature
-              with the signer&apos;s name and the time. The signer needs an
-              account here with a confirmed email address, and an administrator
-              must have confirmed who they are.
+              O modo Part 11 está ativado. O significado é impresso ao lado da
+              assinatura, com o nome de quem assina e o horário. É preciso ter
+              uma conta aqui com e-mail confirmado, e a identidade precisa ter
+              sido confirmada por um administrador.
             </span>
             <select
               aria-invalid={!signer.signatureMeaning ? true : undefined}
-              aria-label={`Signer ${order} signature meaning`}
+              aria-label={`Significado da assinatura do signatário ${order}`}
               className="field-input"
               disabled={disabled}
               onChange={(event: ChangeEvent<HTMLSelectElement>) =>
@@ -626,7 +626,7 @@ function SignerCard({
               }
               value={signer.signatureMeaning ?? ""}
             >
-              <option value="">Choose a meaning</option>
+              <option value="">Escolha um significado</option>
               {signatureMeanings.map((meaning) => (
                 <option key={meaning} value={meaning}>
                   {SIGNATURE_MEANING_DETAILS[meaning].label}
@@ -642,26 +642,29 @@ function SignerCard({
         ) : null}
 
         <fieldset className="grid gap-3 rounded-2xl bg-white p-4 text-sm text-(--fg) sm:p-5">
-          <legend className="sr-only">Extra check before signing</legend>
+          <legend className="sr-only">
+            Verificação extra antes de assinar
+          </legend>
           <p className="font-bold text-(--fg)">
-            Extra check before signing{" "}
-            <span className="font-normal text-(--secondary)">(optional)</span>
+            Verificação extra antes de assinar{" "}
+            <span className="font-normal text-(--secondary)">(opcional)</span>
           </p>
           <p className="text-[0.8125rem] leading-5 text-(--secondary)">
-            By default anyone holding the emailed link can sign. Pick a check
-            when the signer&apos;s identity matters.
+            Por padrão, qualquer pessoa com o link enviado por e-mail pode
+            assinar. Escolha uma verificação quando a identidade importar.
           </p>
           {checkChoice === "both" ? (
             <p className="text-[0.8125rem] leading-5 text-(--secondary)">
-              This signer has both an emailed code and an access code, so they
-              must pass both. Picking one option below removes the other.
+              Este signatário tem código por e-mail e código de acesso, e
+              precisa passar pelos dois. Escolher uma opção abaixo remove a
+              outra.
             </p>
           ) : null}
           <div className="grid gap-2" role="radiogroup">
             {SIGNER_CHECK_CHOICES.map((choice) => (
               <label className="flex items-start gap-3" key={choice.value}>
                 <input
-                  aria-label={`Signer ${order} check: ${choice.label}`}
+                  aria-label={`Verificação do signatário ${order}: ${choice.label}`}
                   checked={checkChoice === choice.value}
                   className="mt-0.5 size-4.5 shrink-0 cursor-pointer accent-(--accent)"
                   disabled={disabled}
@@ -677,14 +680,15 @@ function SignerCard({
           {signer.wantsAccessCode ? (
             <label className="grid gap-2">
               <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-                Access code you will give them yourself, for example by phone
+                Código de acesso que você vai informar por conta própria, por
+                exemplo, por telefone
                 {keepsSavedCode
-                  ? " (a code is set; type a new one to change it)"
+                  ? " (já há um código; digite outro para trocar)"
                   : ""}
               </span>
               <input
                 aria-invalid={accessCodeError ? true : undefined}
-                aria-label={`Signer ${order} access code`}
+                aria-label={`Código de acesso do signatário ${order}`}
                 autoComplete="off"
                 className="field-input"
                 disabled={disabled}
@@ -693,7 +697,7 @@ function SignerCard({
                   onChecksChange({ accessCode: event.target.value })
                 }
                 placeholder={
-                  keepsSavedCode ? "••••••" : "At least 4 characters"
+                  keepsSavedCode ? "••••••" : "Pelo menos 4 caracteres"
                 }
                 type="text"
                 value={signer.accessCode}
@@ -739,33 +743,33 @@ function CopyRecipientCard({
     <li className="well p-4 sm:p-5">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <span className="pill pill-neutral">Copy {position}</span>
+          <span className="pill pill-neutral">Cópia {position}</span>
           <button
-            aria-label={`Remove copy recipient ${position}`}
+            aria-label={`Remover destinatário em cópia ${position}`}
             className="btn-quiet btn-quiet-danger"
             disabled={disabled}
             onClick={onRemove}
             type="button"
           >
-            Remove
+            Remover
           </button>
         </div>
 
         <div className="grid gap-x-4 gap-y-1 md:grid-cols-2">
           <label className="grid auto-rows-min gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Name
+              Nome
             </span>
             <input
               aria-invalid={nameError ? true : undefined}
-              aria-label={`Copy recipient ${position} name`}
+              aria-label={`Nome do destinatário em cópia ${position}`}
               className="field-input"
               disabled={disabled}
               onBlur={() => onBlur("name")}
               onChange={(event: ChangeEvent<HTMLInputElement>) =>
                 onChange("name", event.target.value)
               }
-              placeholder="Alex Jones"
+              placeholder="João Souza"
               type="text"
               value={recipient.name}
             />
@@ -782,18 +786,18 @@ function CopyRecipientCard({
 
           <label className="grid auto-rows-min gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Email
+              E-mail
             </span>
             <input
               aria-invalid={emailError ? true : undefined}
-              aria-label={`Copy recipient ${position} email`}
+              aria-label={`E-mail do destinatário em cópia ${position}`}
               className="field-input"
               disabled={disabled}
               onBlur={() => onBlur("email")}
               onChange={(event: ChangeEvent<HTMLInputElement>) =>
                 onChange("email", event.target.value)
               }
-              placeholder="alex@company.com"
+              placeholder="joao@empresa.com"
               type="email"
               value={recipient.email}
             />
@@ -844,7 +848,7 @@ export function SignersShell({
   const signingSteps = computeSigningSteps(signers, part11Mode);
   const hasSharedStep = new Set(signingSteps).size < signingSteps.length;
 
-  /** "Signer 2", or "Signers 2 and 3", for the signers of one step. */
+  /** "o signatário 2", or "os signatários 2 e 3", for one step. */
   function describeStep(step: number): string | null {
     const places = signingSteps.flatMap((entry, index) =>
       entry === step ? [String(index + 1)] : [],
@@ -855,8 +859,8 @@ export function SignersShell({
     }
 
     return places.length === 1
-      ? `Signer ${places[0]}`
-      : `Signers ${places.slice(0, -1).join(", ")} and ${places[places.length - 1]}`;
+      ? `o signatário ${places[0]}`
+      : `os signatários ${places.slice(0, -1).join(", ")} e ${places[places.length - 1]}`;
   }
   const canAddCopyRecipient =
     copyRecipients.length < MAX_COPY_RECIPIENTS_PER_ENVELOPE;
@@ -1075,17 +1079,17 @@ export function SignersShell({
     return (
       <div className="space-y-5">
         <PageHeader
-          description="Step 2 of 4 - Add signers"
-          title="New envelope"
+          description="Etapa 2 de 4 - Adicionar signatários"
+          title="Novo envio"
         />
         <StepIndicator current={2} steps={envelopeSteps} />
         <StatusPanel
           action={{
             href: `/envelopes/${envelopeId}/signers`,
-            label: "Retry",
+            label: "Tentar novamente",
           }}
-          description="We couldn't load this draft's signer list. Try again and confirm the upload step completed successfully."
-          title="Couldn't load signer setup"
+          description="Não foi possível carregar a lista de signatários deste rascunho. Tente novamente e confira se o envio do arquivo foi concluído."
+          title="Não foi possível carregar os signatários"
           tone="error"
         />
       </div>
@@ -1095,8 +1099,8 @@ export function SignersShell({
   return (
     <div className="space-y-5">
       <PageHeader
-        description="Step 2 of 4 - Add signers"
-        title="New envelope"
+        description="Etapa 2 de 4 - Adicionar signatários"
+        title="Novo envio"
       />
 
       <StepIndicator current={2} steps={envelopeSteps} />
@@ -1109,13 +1113,13 @@ export function SignersShell({
         <div className="space-y-5">
           <div className="space-y-1">
             <h2 className="text-lg font-extrabold text-(--fg)">
-              Signers will receive the document in this order.
+              Os signatários receberão o documento nesta ordem.
             </h2>
             <p className="text-sm leading-6 text-(--secondary)">
-              Up to {maxSigners} signers per document.{" "}
+              Até {maxSigners} signatários por documento.{" "}
               {part11Mode
-                ? "In Part 11 mode each signer signs after the one before."
-                : "Signers who sign at the same time are invited together, and the next signer is invited once they have all signed."}
+                ? "No modo Part 11, cada signatário assina depois do anterior."
+                : "Quem assina ao mesmo tempo é convidado junto, e o próximo signatário é convidado depois que todos assinarem."}
             </p>
           </div>
 
@@ -1189,11 +1193,11 @@ export function SignersShell({
               onClick={handleAddSigner}
               type="button"
             >
-              + Add another signer
+              + Adicionar outro signatário
             </button>
             {!canAddSigner ? (
               <p className="text-[0.8125rem] font-semibold text-(--tertiary)">
-                Maximum reached
+                Limite atingido
               </p>
             ) : null}
           </div>
@@ -1201,14 +1205,14 @@ export function SignersShell({
           <div className="space-y-3 pt-3">
             <div className="space-y-1">
               <h2 className="text-lg font-extrabold text-(--fg)">
-                Send a copy to{" "}
+                Enviar uma cópia para{" "}
                 <span className="text-sm font-normal text-(--secondary)">
-                  (optional)
+                  (opcional)
                 </span>
               </h2>
               <p className="text-sm leading-6 text-(--secondary)">
-                These people do not sign. They receive the finished document and
-                its certificate once everyone has signed.
+                Essas pessoas não assinam. Elas recebem o documento finalizado e
+                o certificado depois que todos assinarem.
               </p>
             </div>
 
@@ -1258,11 +1262,11 @@ export function SignersShell({
                 onClick={handleAddCopyRecipient}
                 type="button"
               >
-                + Add a copy recipient
+                + Adicionar destinatário em cópia
               </button>
               {!canAddCopyRecipient ? (
                 <p className="text-[0.8125rem] font-semibold text-(--tertiary)">
-                  Maximum reached
+                  Limite atingido
                 </p>
               ) : null}
             </div>
@@ -1273,14 +1277,14 @@ export function SignersShell({
                 so Back goes to this draft's own page, where it can be
                 continued or deleted, not to a blank upload form. */}
             <ShellButton href={`/envelopes/${envelopeId}`} variant="secondary">
-              ← Back
+              ← Voltar
             </ShellButton>
             <ShellButton
               disabled={!canContinue}
               loading={isSubmitting}
               onClick={handleContinue}
             >
-              Next →
+              Próximo →
             </ShellButton>
           </div>
         </div>

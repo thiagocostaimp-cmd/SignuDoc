@@ -321,11 +321,11 @@ function getAutomaticReminderObstacle(
   now: number,
 ): string | null {
   if (envelope.delivery === "embedded") {
-    return "This envelope is signed in another app, so SignuDoc does not send automatic reminders for it.";
+    return "Este envio é assinado em outro aplicativo, por isso o SignuDoc não envia lembretes automáticos para ele.";
   }
 
   if (envelope.reminderIntervalDays === null) {
-    return "Automatic reminders are off for this envelope.";
+    return "Os lembretes automáticos estão desativados neste envio.";
   }
 
   return isAutomaticReminderDue(
@@ -337,7 +337,7 @@ function getAutomaticReminderObstacle(
     now,
   )
     ? null
-    : "This envelope's next reminder is not due yet.";
+    : "Ainda não chegou a hora do próximo lembrete deste envio.";
 }
 
 async function persistReminder(
@@ -351,12 +351,12 @@ async function persistReminder(
   const envelope = await getReminderEnvelope(envelopeId, userId, database);
 
   if (!envelope) {
-    throw new ReminderMutationError("This envelope is unavailable.", 404);
+    throw new ReminderMutationError("Este envio não está disponível.", 404);
   }
 
   if (envelope.status !== "sent") {
     throw new ReminderMutationError(
-      "Only sent envelopes can receive reminders.",
+      "Somente envios já enviados podem receber lembretes.",
       409,
     );
   }
@@ -369,14 +369,14 @@ async function persistReminder(
 
   if (!signer) {
     throw new ReminderMutationError(
-      "This envelope is no longer waiting on a signer.",
+      "Este envio não está mais aguardando nenhum signatário.",
       409,
     );
   }
 
   if (isEnvelopeExpired(envelope, dispatchedAt)) {
     throw new ReminderMutationError(
-      `This request expired on ${formatDeadline(envelope.expiresAt!)}. Set a new deadline before sending a reminder.`,
+      `O prazo deste pedido terminou em ${formatDeadline(envelope.expiresAt!)}. Defina um novo prazo antes de enviar um lembrete.`,
       409,
     );
   }
@@ -398,12 +398,12 @@ async function persistReminder(
     );
 
     if (!persistedEnvelope) {
-      throw new ReminderMutationError("This envelope is unavailable.", 404);
+      throw new ReminderMutationError("Este envio não está disponível.", 404);
     }
 
     if (persistedEnvelope.status !== "sent") {
       throw new ReminderMutationError(
-        "Only sent envelopes can receive reminders.",
+        "Somente envios já enviados podem receber lembretes.",
         409,
       );
     }
@@ -413,7 +413,7 @@ async function persistReminder(
     // retire the link that app holds.
     if (persistedEnvelope.delivery === "embedded") {
       throw new ReminderMutationError(
-        "This envelope is signed in another app, so SignuDoc does not email its signers.",
+        "Este envio é assinado em outro aplicativo, por isso o SignuDoc não envia e-mails aos signatários.",
         409,
       );
     }
@@ -422,7 +422,7 @@ async function persistReminder(
     // here on it cannot be: the envelope's row is locked.
     if (persistedEnvelope.expiresAt !== envelope.expiresAt) {
       throw new ReminderMutationError(
-        "This envelope's deadline just changed. Try again.",
+        "O prazo deste envio acabou de mudar. Tente novamente.",
         409,
       );
     }
@@ -437,7 +437,7 @@ async function persistReminder(
 
     if (!persistedSigner) {
       throw new ReminderMutationError(
-        "This envelope is no longer waiting on a signer.",
+        "Este envio não está mais aguardando nenhum signatário.",
         409,
       );
     }
@@ -461,7 +461,7 @@ async function persistReminder(
         const nextAvailableAtLabel = formatReminderAvailableAt(nextAvailableAt);
 
         throw new ReminderMutationError(
-          `You can send another reminder after ${nextAvailableAtLabel}.`,
+          `Você pode enviar outro lembrete após ${nextAvailableAtLabel}.`,
           429,
           {
             nextAvailableAt,
@@ -507,7 +507,7 @@ async function persistReminder(
 
     if (signerUpdate.rowCount !== 1) {
       throw new ReminderMutationError(
-        "This envelope is no longer waiting on a signer.",
+        "Este envio não está mais aguardando nenhum signatário.",
         409,
       );
     }
@@ -709,7 +709,7 @@ export async function sendManualEnvelopeNudge(
   // would also retire the link that app holds.
   if (await isEmbeddedEnvelope(envelopeId, database, userId)) {
     throw new ReminderMutationError(
-      "This envelope is signed in another app, so SignuDoc does not email its signers.",
+      "Este envio é assinado em outro aplicativo, por isso o SignuDoc não envia e-mails aos signatários.",
       409,
     );
   }
@@ -788,7 +788,7 @@ export async function sendManualEnvelopeNudge(
       deliveryError ??
       refusal ??
       new ReminderMutationError(
-        "This envelope is no longer waiting on a signer.",
+        "Este envio não está mais aguardando nenhum signatário.",
         409,
       )
     );
@@ -805,7 +805,7 @@ export async function sendManualEnvelopeNudge(
     signerName:
       names.length === 1
         ? first.signerName
-        : `${first.signerName.slice(0, 120)} and ${String(names.length - 1)} more`,
+        : `${first.signerName.slice(0, 120)} e mais ${String(names.length - 1)}`,
   });
 }
 

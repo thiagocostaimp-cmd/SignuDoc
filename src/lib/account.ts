@@ -1,5 +1,4 @@
 import {
-  accountClosureConfirmationPhrase,
   accountClosureRequestSchema,
   senderProfileSchema,
   updateProfileSchema,
@@ -115,15 +114,19 @@ function buildProfileValidationErrors(input: unknown) {
     const field = issue.path[0];
 
     if (field === "email") {
-      fieldErrors.email = "Enter a valid email address";
+      fieldErrors.email = "Informe um endereço de e-mail válido";
     }
 
     if (field === "fullName") {
-      fieldErrors.fullName = "Enter your full name";
+      fieldErrors.fullName = "Informe seu nome completo";
     }
   }
 
-  throw new AccountMutationError("Invalid profile input.", 400, fieldErrors);
+  throw new AccountMutationError(
+    "Dados de perfil inválidos.",
+    400,
+    fieldErrors,
+  );
 }
 
 function normalizeEmail(email: string) {
@@ -139,17 +142,17 @@ export async function updateSenderProfile(
   const account = await getSenderAccountRow(userId, database);
 
   if (!account) {
-    throw new AccountMutationError("Account not found.", 404);
+    throw new AccountMutationError("Conta não encontrada.", 404);
   }
 
   const normalizedEmail = normalizeEmail(normalizedInput.email);
 
   if (normalizeEmail(account.email) !== normalizedEmail) {
     throw new AccountMutationError(
-      "Use the verified email change flow to update your sender email.",
+      "Para atualizar seu e-mail de remetente, use o fluxo de alteração de e-mail com verificação.",
       400,
       {
-        email: "Use the secure email change flow.",
+        email: "Use o fluxo seguro de alteração de e-mail.",
       },
     );
   }
@@ -170,7 +173,10 @@ export async function updateSenderProfile(
       throw new Error("Profile update affected an unexpected number of rows.");
     }
   } catch {
-    throw new AccountMutationError("Unable to update your profile.", 500);
+    throw new AccountMutationError(
+      "Não foi possível atualizar seu perfil.",
+      500,
+    );
   }
 
   return mapSenderProfile({
@@ -190,16 +196,16 @@ function buildClosureValidationError(
   }
 
   throw new AccountMutationError(
-    "Type the confirmation phrase to continue.",
+    "Digite a frase de confirmação para continuar.",
     400,
     {
-      confirmation: `Type "${accountClosureConfirmationPhrase}" to confirm.`,
+      confirmation: "Confirme o encerramento da conta.",
     },
   );
 }
 
 export const LAST_ADMIN_CLOSURE_MESSAGE =
-  "You are the only administrator. Make someone else an administrator first, then close your account.";
+  "Você é o único administrador. Primeiro torne outra pessoa administradora e depois encerre sua conta.";
 
 /**
  * Why this account may not be closed, or null when it may: the last
@@ -246,6 +252,17 @@ function isPool(database: DbExecutor): database is DbPool {
   return "connect" in database && "totalCount" in database;
 }
 
+const CLOSURE_EMAIL_STATUS_LABELS: Record<
+  (typeof envelopeStatuses)[number],
+  string
+> = {
+  completed: "Concluídos",
+  declined: "Recusados",
+  draft: "Rascunhos",
+  sent: "Enviados",
+  voided: "Anulados",
+};
+
 async function formatEnvelopeCounts(
   userId: string,
   database: DbExecutor,
@@ -267,12 +284,13 @@ async function formatEnvelopeCounts(
   );
 
   return envelopeStatuses.map(
-    (status) => `- ${status}: ${String(totalsByStatus.get(status) ?? 0)}`,
+    (status) =>
+      `- ${CLOSURE_EMAIL_STATUS_LABELS[status]}: ${String(totalsByStatus.get(status) ?? 0)}`,
   );
 }
 
 function formatRetentionDeadline(timestamp: number): string {
-  return new Date(timestamp * 1000).toISOString().replace(".000Z", " UTC");
+  return `${new Date(timestamp * 1000).toLocaleString("pt-BR", { timeZone: "UTC" })} UTC`;
 }
 
 export async function requestAccountClosure(
@@ -289,7 +307,7 @@ export async function requestAccountClosure(
   const account = await getSenderAccountRow(userId, database);
 
   if (!account) {
-    throw new AccountMutationError("Account not found.", 404);
+    throw new AccountMutationError("Conta não encontrada.", 404);
   }
 
   // Under the lock role changes take, so two administrators closing their
@@ -341,22 +359,22 @@ export async function requestAccountClosure(
 
       await emailService.send({
         replyTo: account.email,
-        subject: `Account closure request — ${account.name}`,
+        subject: `Pedido de encerramento de conta — ${account.name}`,
         template: "account_closure_request",
         textBody: [
-          `A sender requested account closure from the ${productName} settings page.`,
+          `Um remetente pediu o encerramento da conta na página de configurações do ${productName}.`,
           "",
-          `Sender: ${account.name} <${account.email}>`,
-          `User ID: ${userId}`,
-          `Submitted at: ${submittedAt}`,
-          `Export window: ${ACCOUNT_CLOSURE_EXPORT_WINDOW_DAYS} days`,
-          `Export window ends: ${exportExpiresAt}`,
-          `Automatic purge eligible at: ${purgeAfterAt}`,
+          `Remetente: ${account.name} <${account.email}>`,
+          `ID do usuário: ${userId}`,
+          `Enviado em: ${submittedAt}`,
+          `Prazo para exportação: ${ACCOUNT_CLOSURE_EXPORT_WINDOW_DAYS} dias`,
+          `Fim do prazo para exportação: ${exportExpiresAt}`,
+          `Exclusão automática permitida a partir de: ${purgeAfterAt}`,
           "",
-          "Envelope counts:",
+          "Quantidade de envios por status:",
           ...(await formatEnvelopeCounts(userId, database)),
           "",
-          "This request came through the guarded in-app danger-zone flow.",
+          "Este pedido foi feito pelo fluxo protegido da área de risco do aplicativo.",
         ].join("\n"),
         to: supportAddress,
       });

@@ -63,27 +63,27 @@ test("a send is refused for each missing Part 11 condition, in order", () => {
 
   assert.match(
     describePart11SignerProblem(signer, undefined) ?? "",
-    /needs an account/,
+    /precisa de uma conta/,
   );
   assert.match(
     describePart11SignerProblem(signer, { ...ready, emailVerified: false }) ??
       "",
-    /not confirmed their email/,
+    /não confirmou o endereço de e-mail/,
   );
   assert.match(
     describePart11SignerProblem(signer, {
       ...ready,
       identityVerifiedAt: null,
     }) ?? "",
-    /confirm Ada's identity/,
+    /confirmar a identidade de Ada/,
   );
   assert.match(
     describePart11SignerProblem(signer, { ...ready, signingLockedAt: 5 }) ?? "",
-    /locked for signing/,
+    /bloqueada para assinar/,
   );
   assert.match(
     describePart11SignerProblem(signer, ready) ?? "",
-    /Choose what Ada's signature means/,
+    /Escolha o significado da assinatura de Ada/,
   );
   assert.equal(
     describePart11SignerProblem(
@@ -113,7 +113,7 @@ test("a Part 11 send is refused in a name other than the confirmed person's", ()
       { ...signer, name: "Dr Victim Name" },
       account,
     ) ?? "",
-    /confirmed as Alice B\. Holder/,
+    /confirmada com o nome Alice B\. Holder/,
   );
   // The same person written another way still goes.
   assert.equal(
@@ -426,11 +426,11 @@ test("a template saved before Part 11 mode can't go out with approvers or a shar
   assert.match(
     describePart11TemplateProblem([{ kind: "approver" }, { kind: "signer" }]) ??
       "",
-    /no approvers/,
+    /não tem aprovadores/,
   );
   assert.match(
     describePart11TemplateProblem([{ step: 1 }, { step: 1 }]) ?? "",
-    /one signer after another/,
+    /assinam um de cada vez/,
   );
   assert.equal(describePart11TemplateProblem([{ step: 1 }, { step: 2 }]), null);
   assert.equal(describePart11TemplateProblem([{}, {}]), null);

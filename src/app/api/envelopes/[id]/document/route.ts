@@ -101,7 +101,7 @@ export async function GET(
     });
 
     return NextResponse.json(
-      { error: "Unable to load this draft document." },
+      { error: "Não foi possível carregar o documento deste rascunho." },
       {
         headers: {
           "cache-control": "private, no-store",

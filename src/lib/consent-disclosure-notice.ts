@@ -12,23 +12,23 @@
 export const CUSTOM_DISCLOSURE_NOTICE_VERSION = "2026-11-20";
 
 export const CUSTOM_DISCLOSURE_NOTICE = {
-  title: "Before you change what signers agree to",
+  title: "Antes de mudar aquilo com que os signatários concordam",
   paragraphs: [
     {
       lead: null,
-      text: "The standard text tells signers what the U.S. E-SIGN Act requires before a consumer agrees to sign electronically: that they can choose paper instead, how to get a paper copy, how to withdraw and what that means, and what device and software they need. If you remove or change any of this, your signers' electronic signatures and records may not be valid under E-SIGN or other laws where you or your signers are.",
+      text: "O texto padrão informa aos signatários o que a lei dos EUA E-SIGN Act exige antes de um consumidor concordar em assinar eletronicamente: que é possível optar pelo papel, como obter uma cópia em papel, como retirar o consentimento e o que isso significa, e qual dispositivo e software são necessários. Se você remover ou alterar qualquer parte disso, as assinaturas e os registros eletrônicos dos seus signatários podem não ser válidos segundo a E-SIGN ou outras leis do lugar onde você ou eles estão.",
     },
     {
-      lead: "One more thing, from us to you:",
-      text: "we're software folks, not lawyers. Nothing in SignuDoc, including the standard text we include for your signers, is legal advice, and we can't promise any wording will hold up between you and the people who sign. Before you rely on this as part of a legal agreement, please run it past your own legal counsel. They know your business and where your signers are.",
+      lead: "Mais uma coisa, de nós para você:",
+      text: "trabalhamos com software, não somos advogados. Nada no SignuDoc, inclusive o texto padrão que incluímos para os signatários, é aconselhamento jurídico, e não podemos garantir que qualquer redação se sustente entre você e quem assina. Antes de usar isto como parte de um acordo legal, submeta o texto à sua assessoria jurídica. Ela conhece seu negócio e sabe onde estão seus signatários.",
     },
   ],
-  agree: "I agree",
+  agree: "Concordo",
 } as const;
 
 /** Shown under the disclosure box in Settings, before anything is saved. */
 export const CUSTOM_DISCLOSURE_LEGAL_NOTE =
-  "We're not lawyers, and nothing here is legal advice, including the standard text we include for your signers. Please check any wording with your own legal counsel before you rely on it.";
+  "Não somos advogados, e nada aqui é aconselhamento jurídico, inclusive o texto padrão que incluímos para os signatários. Confira qualquer redação com sua assessoria jurídica antes de usá-la.";
 
 /**
  * A disclosure tidied the way it is stored: the same line endings and the

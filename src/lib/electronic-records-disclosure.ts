@@ -134,14 +134,14 @@ export function validateCustomDisclosure(
   }
 
   if (normalized.length > DISCLOSURE_MAX_LENGTH) {
-    return `Keep this to ${DISCLOSURE_MAX_LENGTH} characters or fewer.`;
+    return `Use no máximo ${DISCLOSURE_MAX_LENGTH} caracteres.`;
   }
 
   for (const paragraph of splitParagraphs(normalized)) {
     const { body, heading } = splitHeading(paragraph);
 
     if (heading !== null && (heading.length === 0 || body.length === 0)) {
-      return 'Put some words under each heading. A heading is a line that starts with "## ".';
+      return 'Escreva algum texto abaixo de cada título. Um título é uma linha que começa com "## ".';
     }
   }
 

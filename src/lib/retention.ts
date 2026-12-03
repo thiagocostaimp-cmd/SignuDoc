@@ -1,4 +1,4 @@
-import { describeFilesToKeep, keepPronoun } from "./files-to-keep.ts";
+import { describeFilesToKeep } from "./files-to-keep.ts";
 import {
   type DbExecutor,
   getDb,
@@ -935,7 +935,9 @@ async function listFinishedEnvelopesToHandle(
 }
 
 function formatDay(timestamp: number): string {
-  return new Date(timestamp * 1000).toISOString().slice(0, 10);
+  return new Date(timestamp * 1000).toLocaleDateString("pt-BR", {
+    timeZone: "UTC",
+  });
 }
 
 async function warnBeforeRetentionDeletion(
@@ -950,14 +952,14 @@ async function warnBeforeRetentionDeletion(
 
   await emailService.send(
     {
-      subject: `"${envelope.title}" will be deleted on ${formatDay(deleteOn)}`,
+      subject: `"${envelope.title}" será excluído em ${formatDay(deleteOn)}`,
       template: "retention_notice",
       textBody: [
-        `Hello ${envelope.ownerName},`,
+        `Olá, ${envelope.ownerName},`,
         "",
-        `Your organization keeps finished documents for a set time. "${envelope.title}" and its audit trail will be deleted on or after ${formatDay(deleteOn)}.`,
+        `Sua organização guarda os documentos encerrados por um período definido. "${envelope.title}" e a respectiva trilha de auditoria serão excluídos em ${formatDay(deleteOn)} ou depois.`,
         "",
-        `Download ${describeFilesToKeep(envelope.status)} now if you need to keep ${keepPronoun(envelope.status)}.`,
+        `Se precisar guardar ${describeFilesToKeep(envelope.status)}, baixe agora.`,
         ...(link ? ["", link] : []),
       ].join("\n"),
       to: envelope.ownerEmail,

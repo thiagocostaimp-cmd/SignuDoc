@@ -419,7 +419,7 @@ test("sending an embedded envelope refuses a non-null reminderIntervalDays with 
 
   assert.ok(caught instanceof EnvelopeMutationError);
   assert.equal(caught.statusCode, 400);
-  assert.match(caught.message, /Embedded envelopes do not send/);
+  assert.match(caught.message, /Envios incorporados não enviam/);
   assert.equal(db.envelope.status, "draft");
   assert.equal(db.envelope.reminderIntervalDays, null);
 
@@ -477,7 +477,7 @@ test("changeEnvelopeReminders refuses embedded envelopes with 409 while emailed 
     (error: unknown) =>
       error instanceof EnvelopeMutationError &&
       error.statusCode === 409 &&
-      /does not send automatic reminders/.test(error.message),
+      /não envia lembretes automáticos/.test(error.message),
   );
   assert.equal(embedded.envelope.reminderIntervalDays, null);
 

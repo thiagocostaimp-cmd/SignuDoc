@@ -677,7 +677,7 @@ test("a signed or declined signer cannot be corrected", async () => {
     (error: unknown) => {
       assert.ok(error instanceof EnvelopeMutationError);
       assert.equal(error.statusCode, 409);
-      assert.match(error.message, /already signed/);
+      assert.match(error.message, /já assinou/);
       return true;
     },
   );
@@ -686,7 +686,7 @@ test("a signed or declined signer cannot be corrected", async () => {
     (error: unknown) => {
       assert.ok(error instanceof EnvelopeMutationError);
       assert.equal(error.statusCode, 409);
-      assert.match(error.message, /already declined/);
+      assert.match(error.message, /já recusou/);
       return true;
     },
   );
@@ -731,7 +731,7 @@ test("draft, completed, declined and voided envelopes are refused", async () => 
       (error: unknown) => {
         assert.ok(error instanceof EnvelopeMutationError);
         assert.equal(error.statusCode, 409);
-        assert.match(error.message, /out for signature/);
+        assert.match(error.message, /aguardando assinaturas/);
         return true;
       },
     );

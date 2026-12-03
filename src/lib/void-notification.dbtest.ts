@@ -269,8 +269,8 @@ test("voiding with no email provider is refused as a setup state and leaves the 
       (error: unknown) => {
         assert.ok(error instanceof EnvelopeMutationError);
         assert.equal(error.statusCode, 503);
-        assert.match(error.message, /Email is not set up yet/);
-        assert.match(error.message, /Settings, Organization/);
+        assert.match(error.message, /O e-mail ainda não está configurado/);
+        assert.match(error.message, /Configurações, Organização/);
         return true;
       },
     );
